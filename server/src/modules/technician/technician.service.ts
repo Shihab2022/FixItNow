@@ -1,8 +1,13 @@
 import { BookingStatus, PaymentStatus } from "../../../generated/prisma/enums";
+import {
+  BookingPayload,
+  NotificationService,
+} from "../../services/notification.service";
 import ApiError from "../../helpars/ApiError";
 import { prisma } from "../../lib/prisma";
 import { TimeSlot, UpdateAvailabilityPayload } from "../../types";
 import httpStatus from "http-status";
+import { isWithinCancellationWindow } from "../../utils/bookingTime";
 
 const UpdateProfile = async (id: string, payload: any) => {
   const updateData = Object.fromEntries(
@@ -19,11 +24,70 @@ const UpdateProfile = async (id: string, payload: any) => {
   return result;
 };
 
+/** Convert "HH:MM" → minutes since midnight for easy comparison */
+const toMinutes = (time: string): number => {
+  const [h, m] = time.split(':');
+  return Number(h) * 60 + Number(m || 0);
+};
+
+/**
+ * Validate the new slots for the given day:
+ *  - each slot must have start < end
+ *  - no two slots may overlap (so e.g. 09:00-17:00 and 15:00-17:00 are rejected)
+ * Throws ApiError if any problem is found.
+ */
+const validateTimeSlots = (day: string, slots: TimeSlot[]): void => {
+  if (!Array.isArray(slots) || slots.length === 0) return;
+
+  // 1. Every slot must have start < end
+  for (const slot of slots) {
+    if (!slot.start || !slot.end) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        `Each time slot for ${day} must have a start and end time.`,
+      );
+    }
+    const startMin = toMinutes(slot.start);
+    const endMin = toMinutes(slot.end);
+    if (startMin >= endMin) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        `Slot ${slot.start}-${slot.end} for ${day} has start time >= end time.`,
+      );
+    }
+  }
+
+  // 2. Sort by start time so we can detect overlaps linearly
+  const sorted = [...slots].sort(
+    (a, b) => toMinutes(a.start) - toMinutes(b.start),
+  );
+
+  for (let i = 1; i < sorted.length; i++) {
+    const prev = sorted[i - 1];
+    const curr = sorted[i];
+    if (!prev || !curr) continue;
+    // Overlap = current slot starts before the previous slot ends
+    if (toMinutes(prev.end) > toMinutes(curr.start)) {
+      throw new ApiError(
+        httpStatus.CONFLICT,
+        `Overlapping time slots detected for ${day}: ` +
+          `${prev.start}-${prev.end} overlaps with ${curr.start}-${curr.end}. ` +
+          'Please remove or adjust the overlapping slot.',
+      );
+    }
+  }
+};
+
 const UpdateAvailability = async (
   userId: string,
   payload: UpdateAvailabilityPayload,
 ) => {
   const { day, slots } = payload;
+
+  // Reject overlapping / invalid slots before persisting — prevents technicians
+  // from creating schedules that allow double-booking (e.g. 09:00-17:00 AND
+  // 15:00-17:00 on the same day).
+  validateTimeSlots(day, slots);
 
   const technician = await prisma.technicianProfile.findUniqueOrThrow({
     where: { userId },
@@ -37,7 +101,11 @@ const UpdateAvailability = async (
   const availability =
     (technician.availability as unknown as Record<string, TimeSlot[]>) || {};
 
-  availability[day] = slots;
+  // Sort slots chronologically (morning → night) before saving so the UI and
+  // any future rendering logic always receives them in a predictable order.
+  availability[day] = [...(slots || [])].sort(
+    (a, b) => toMinutes(a.start) - toMinutes(b.start),
+  );
 
   const result = await prisma.technicianProfile.update({
     where: {
@@ -83,7 +151,7 @@ const GetBookingHistory = async (userId: string) => {
       },
     },
     orderBy: {
-      scheduledDate: "asc",
+      createdAt: "desc",
     },
   });
 
@@ -102,6 +170,7 @@ const UpdateBookingStatus = async (
   userId: string,
   bookingId: string,
   status: BookingStatus,
+  extra?: { declineReason?: string; cancellationReason?: string },
 ) => {
   const technician = await prisma.technicianProfile.findUniqueOrThrow({
     where: {
@@ -115,17 +184,120 @@ const UpdateBookingStatus = async (
     },
   });
 
+  // --- Status transition guards -------------------------------------------
+  // 1. A job can only be completed when the customer has paid for it.
+  if (
+    status === BookingStatus.COMPLETED &&
+    booking.paymentStatus !== "COMPLETED"
+  ) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "This job cannot be completed because the payment has not been completed yet. Please wait for the customer's payment.",
+    );
+  }
+  // 2. Confirmed bookings (accepted/paid) can only be cancelled until
+  //    2 hours before the scheduled start time.
+  if (
+    status === BookingStatus.CANCELLED &&
+    (booking.status === BookingStatus.ACCEPTED ||
+      booking.status === BookingStatus.PAID) &&
+    isWithinCancellationWindow(booking)
+  ) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Bookings can only be cancelled at least 2 hours before the scheduled start time.",
+    );
+  }
+  // 3. Basic lifecycle validation
+  const allowedTransitions: Partial<Record<BookingStatus, BookingStatus[]>> = {
+    [BookingStatus.ACCEPTED]: [BookingStatus.REQUESTED],
+    [BookingStatus.DECLINED]: [BookingStatus.REQUESTED],
+    [BookingStatus.IN_PROGRESS]: [BookingStatus.ACCEPTED, BookingStatus.PAID],
+    [BookingStatus.COMPLETED]: [BookingStatus.IN_PROGRESS],
+    [BookingStatus.CANCELLED]: [
+      BookingStatus.REQUESTED,
+      BookingStatus.ACCEPTED,
+      BookingStatus.PAID,
+    ],
+  };
+  const allowedFrom = allowedTransitions[status];
+  if (allowedFrom && !allowedFrom.includes(booking.status)) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      `Cannot change a ${booking.status.toLowerCase()} booking to ${status.toLowerCase()}.`,
+    );
+  }
+
+  const { declineReason, cancellationReason } = extra || {};
+
   const result = await prisma.booking.update({
     where: {
       id: booking.id,
     },
     data: {
       status,
+      ...(declineReason !== undefined && { declineReason }),
+      ...(cancellationReason !== undefined && { cancellationReason }),
     },
+  });
+
+  await safeNotify(async () => {
+    const notifyBooking = await loadBookingForNotification(booking.id);
+    if (!notifyBooking) return;
+
+    switch (status) {
+      case BookingStatus.ACCEPTED:
+        await NotificationService.sendBookingAccepted(notifyBooking);
+        break;
+      case BookingStatus.DECLINED:
+        await NotificationService.sendBookingDeclined(notifyBooking, declineReason);
+        break;
+      case BookingStatus.IN_PROGRESS:
+        await NotificationService.sendBookingStarted(notifyBooking);
+        break;
+      case BookingStatus.COMPLETED:
+        await NotificationService.sendBookingCompleted(notifyBooking);
+        await NotificationService.sendReviewRequest(notifyBooking);
+        break;
+      case BookingStatus.CANCELLED:
+        await NotificationService.sendBookingCancelled(notifyBooking, cancellationReason);
+        break;
+      default:
+        break;
+    }
   });
 
   return result;
 };
+
+const safeNotify = async (action: () => Promise<void>): Promise<void> => {
+  try {
+    await action();
+  } catch (err) {
+    console.error("[Notification] Email could not be sent:", err);
+  }
+};
+
+async function loadBookingForNotification(bookingId: string): Promise<BookingPayload | null> {
+  return (await prisma.booking.findUnique({
+    where: { id: bookingId },
+    select: {
+      id: true,
+      scheduledDate: true,
+      scheduledTime: true,
+      customerAddress: true,
+      totalPrice: true,
+      customer: { select: { email: true, name: true, phone: true } },
+      service: { select: { title: true } },
+      technician: {
+        include: {
+          user: { select: { email: true, name: true, phone: true } },
+        },
+      },
+    },
+  })) as unknown as BookingPayload | null;
+}
+
 export const GetOverview = async (userId: string) => {
   console.log("Fetching overview for userId:", userId);
 
@@ -292,7 +464,7 @@ const UpdateTechnicianProfile = async (userId: string, payload: any) => {
     );
   }
 
-  const { bio, skills, experience, hourlyRate, isAvailable, status } = payload;
+  const { bio, skills, experience, hourlyRate, isAvailable, status, imageUrl } = payload;
 
   // 2. Validate technician profile existence
   const existingProfile = await prisma.technicianProfile.findUnique({
@@ -315,6 +487,7 @@ const UpdateTechnicianProfile = async (userId: string, payload: any) => {
       }),
       ...(isAvailable !== undefined && { isAvailable: Boolean(isAvailable) }),
       ...(status !== undefined && { status: Boolean(status) }),
+      ...(imageUrl !== undefined && { imageUrl }),
     },
   });
 

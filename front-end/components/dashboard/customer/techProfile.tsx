@@ -11,8 +11,6 @@ import {
   Clock,
   CalendarCheck,
   DollarSign,
-  Phone,
-  Mail,
   Calendar,
   Award,
   ArrowLeft,
@@ -98,6 +96,12 @@ const getUniqueSlots = (slots: TimeSlot[]) => {
     seen.add(key);
     return true;
   });
+};
+
+/** Convert "HH:MM" → minutes since midnight (used for chronological sorting) */
+const toMinutes = (time: string): number => {
+  const [h, m] = time.split(':');
+  return Number(h) * 60 + Number(m || 0);
 };
 
 const getAvatarUrl = (id: string) => {
@@ -433,9 +437,14 @@ export default function TechProfile({
               {isObjectAvailability ? (
                 <div className="mt-5 divide-y divide-slate-100 rounded-2xl border border-slate-100 bg-slate-50/50 p-2 sm:p-4">
                   {DAYS_ORDER.map((day) => {
-                    const rawSlots = (availability as AvailabilityMap)[day];
+                                        const rawSlots = (availability as AvailabilityMap)[day];
+                    // Deduce unique slots and sort them chronologically
+                    // (morning → night) so they always display in order.
                     const slots = Array.isArray(rawSlots)
-                      ? getUniqueSlots(rawSlots)
+                      ? getUniqueSlots(rawSlots).sort(
+                          (a, b) =>
+                            toMinutes(a.start) - toMinutes(b.start),
+                        )
                       : [];
                     const isToday = currentDayName === day;
                     const hasSlots = slots.length > 0;
@@ -497,40 +506,56 @@ export default function TechProfile({
           <div className="space-y-6">
             <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs sm:p-8">
               <h3 className="text-base font-bold text-slate-900">
-                Contact Information
+                Task &amp; Performance
               </h3>
 
               <div className="mt-5 space-y-4 text-sm">
                 <div className="flex items-center gap-3 text-slate-600">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
-                    <Mail className="h-4 w-4" />
-                  </div>
-                  <div className="overflow-hidden">
-                    <p className="text-[11px] font-medium text-slate-400">
-                      Email
-                    </p>
-                    <p className="truncate font-semibold text-slate-800">
-                      {technician.user?.email || "N/A"}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3 text-slate-600">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
-                    <Phone className="h-4 w-4" />
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                    <Briefcase className="h-4 w-4" />
                   </div>
                   <div>
                     <p className="text-[11px] font-medium text-slate-400">
-                      Phone
+                      Tasks Completed
                     </p>
                     <p className="font-semibold text-slate-800">
-                      {technician.user?.phone || "N/A"}
+                      {technician.completedJobs}{" "}
+                      {technician.completedJobs === 1 ? "Job" : "Jobs"}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-3 text-slate-600">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-500">
+                    <Star className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-medium text-slate-400">
+                      Rating
+                    </p>
+                    <p className="font-semibold text-slate-800">
+                      {rating} / 5.0
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 text-slate-600">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                    <Wrench className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-medium text-slate-400">
+                      Active Services
+                    </p>
+                    <p className="font-semibold text-slate-800">
+                      {services.length}{" "}
+                      {services.length === 1 ? "Service" : "Services"}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 text-slate-600">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
                     <Calendar className="h-4 w-4" />
                   </div>
                   <div>

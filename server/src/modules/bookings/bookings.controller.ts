@@ -43,9 +43,46 @@ const GetBookingDetails = catchAsync(async (req: Request, res: Response) => {
     data,
   });
 });
+const GetTechnicianAvailability = catchAsync(
+  async (req: Request, res: Response) => {
+    const { technicianId, date } = req.query;
+    const data = await BookingsService.GetTechnicianAvailability(
+      technicianId as string,
+      date as string,
+    );
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: "Available time slots retrieved successfully!",
+      data,
+    });
+  },
+);
+
+const CancelBookingByCustomer = catchAsync(
+  async (req: Request & { user?: IAuthUser }, res: Response) => {
+    if (!req.user) {
+      throw new ApiError(httpStatus.UNAUTHORIZED, "Unauthorized");
+    }
+    const data = await BookingsService.CancelBookingByCustomer(
+      req.user.id as string,
+      req.params.id as string,
+      req.body?.cancellationReason as string | undefined,
+    );
+
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: "Booking cancelled successfully!",
+      data,
+    });
+  },
+);
 
 export const BookingsController = {
   CreateNewBooking,
   GetUserBookings,
   GetBookingDetails,
+  GetTechnicianAvailability,
+  CancelBookingByCustomer,
 };

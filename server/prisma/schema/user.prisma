@@ -6,6 +6,9 @@ model User {
   role          Role
   phone         String?
   address       String?
+  imageUrl      String?
+  latitude      Float?
+  longitude     Float?
   status        UserStatus @default(ACTIVE)
   emailVerified Boolean    @default(true)
   forgotPinCode Int?       @default(0)
@@ -17,9 +20,11 @@ model User {
   technicianProfile TechnicianProfile?
   // A user can be involved in bookings/payments/reviews as either a customer or a tech
   customerBookings   Booking[] @relation("CustomerBookings")
-
+  jobRequests        JobRequest[] @relation("CustomerJobRequests")
 
   payments Payment[]
+
+  locationHistory LocationHistory[]
 
   reviewsGiven    Review[] @relation("CustomerReviews")
   reviewsReceived Review[] @relation("TechnicianReviews")
