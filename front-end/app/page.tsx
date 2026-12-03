@@ -21,7 +21,7 @@ export default async function HomePage() {
   const user = await getMe();
   return (
     <>
-      <div className="relative min-h-screen overflow-hidden ">
+      <div className="relative min-h-screen overflow-hidden bg-slate-50 text-slate-900 transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100">
         <Background />
         <Header user={user?.data?.data || {}} />
         <HeroSection />

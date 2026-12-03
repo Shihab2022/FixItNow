@@ -23,13 +23,13 @@ export default function TopRatedTechnicians() {
     fetchTopRatedTechnicians();
   }, []);
   return (
-    <section id="technicians" className="py-20">
+    <section id="technicians" className="relative z-10 py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div>
-          <h2 className="font-bold text-slate-900 text-3xl tracking-tight sm:text-4xl">
+          <h2 className="font-bold text-slate-900 dark:text-white text-3xl tracking-tight sm:text-4xl">
             Top-Rated Technicians
           </h2>
-          <p className="mt-2 text-slate-600">
+          <p className="mt-2 text-slate-600 dark:text-slate-400">
             Vetted experts ready to help you today.
           </p>
         </div>
@@ -44,11 +44,11 @@ export default function TopRatedTechnicians() {
             return (
               <div
                 key={tech.id}
-                className="flex flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs transition hover:border-blue-200 hover:shadow-lg"
+                className="flex flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs transition hover:border-blue-200 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900/80 dark:hover:border-blue-500/60"
               >
                 <div>
                   <div className="flex items-start gap-4">
-                    <div className="relative h-16 w-16 overflow-hidden rounded-full border-2 border-blue-50 shrink-0">
+                    <div className="relative h-16 w-16 overflow-hidden rounded-full border-2 border-blue-50 dark:border-slate-700 shrink-0">
                       <Image
                         src={avatarUrl}
                         alt={name}
@@ -57,18 +57,18 @@ export default function TopRatedTechnicians() {
                       />
                     </div>
                     <div>
-                      <div className="flex items-center gap-1 font-bold text-slate-900 text-lg">
+                      <div className="flex items-center gap-1 font-bold text-slate-900 dark:text-white text-lg">
                         <span>{name}</span>
                         {tech.status && (
-                          <ShieldCheck className="h-4 w-4 text-blue-600" />
+                          <ShieldCheck className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                         )}
                       </div>
-                      <p className="text-xs font-semibold text-blue-600">
+                      <p className="text-xs font-semibold text-blue-600 dark:text-blue-400">
                         {tech.skills?.length > 0
                           ? tech.skills.join(", ")
                           : "General Specialist"}
                       </p>
-                      <div className="mt-1 flex items-center gap-3 text-xs text-slate-500">
+                      <div className="mt-1 flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
                         <span className="flex items-center gap-1 font-medium text-amber-500">
                           <Star className="h-3.5 w-3.5 fill-amber-400" />{" "}
                           {tech.rating ?? "5.0"}
@@ -83,18 +83,18 @@ export default function TopRatedTechnicians() {
                   </div>
                 </div>
 
-                <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
+                <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4 dark:border-slate-800">
                   <div>
                     <span className="text-[11px] text-slate-400 block font-medium">
                       Rate
                     </span>
-                    <span className="font-bold text-slate-900 text-base">
+                    <span className="font-bold text-slate-900 dark:text-white text-base">
                       ${tech.hourlyRate ?? 45}/hr
                     </span>
                   </div>
                   <div className="flex gap-2">
                     <Link href={`/technicians/${tech.id}`}>
-                      <button className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 cursor-pointer">
+                      <button className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 cursor-pointer dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
                         Profile
                       </button>
                     </Link>
@@ -114,7 +114,7 @@ export default function TopRatedTechnicians() {
       {technicians.length > 6 && (
         <div className="mt-10 text-center">
           <Link href="/technicians">
-            <button className="inline-flex cursor-pointer items-center gap-2 rounded-2xl text-sm font-bold text-blue-700 ">
+            <button className="inline-flex cursor-pointer items-center gap-2 rounded-2xl text-sm font-bold text-blue-700 dark:text-blue-400">
               <>
                 Show All Technicians ({technicians.length}){" "}
                 <FaArrowRight className="h-4 w-4" />

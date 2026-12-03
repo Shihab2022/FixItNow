@@ -29,13 +29,13 @@ const TESTIMONIALS: Testimonial[] = [
 
 export function Testimonials() {
   return (
-    <section className=" py-20">
+    <section className="relative z-10 py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto">
-          <h2 className="font-bold text-slate-900 text-3xl tracking-tight sm:text-4xl">
+          <h2 className="font-bold text-slate-900 dark:text-white text-3xl tracking-tight sm:text-4xl">
             What Customers Say
           </h2>
-          <p className="mt-2 text-slate-600">
+          <p className="mt-2 text-slate-600 dark:text-slate-400">
             Read genuine feedback from satisfied homeowners.
           </p>
         </div>
@@ -44,18 +44,18 @@ export function Testimonials() {
           {TESTIMONIALS.map((t) => (
             <div
               key={t.id}
-              className="rounded-3xl border border-slate-200/80 bg-white p-8 shadow-xs"
+              className="rounded-3xl border border-slate-200/80 bg-white p-8 shadow-xs dark:border-slate-800 dark:bg-slate-900/80"
             >
               <div className="flex items-center gap-1 text-amber-400">
                 {Array.from({ length: t.rating }).map((_, i) => (
                   <Star key={i} className="h-4 w-4 fill-amber-400" />
                 ))}
               </div>
-              <p className="mt-4 text-slate-700 leading-relaxed italic">
+              <p className="mt-4 text-slate-700 dark:text-slate-300 leading-relaxed italic">
                 &ldquo;{t.comment}&rdquo;
               </p>
               <div className="mt-6 flex items-center gap-4">
-                <div className="relative h-12 w-12 overflow-hidden rounded-full border border-slate-200">
+                <div className="relative h-12 w-12 overflow-hidden rounded-full border border-slate-200 dark:border-slate-700">
                   <Image
                     src={t.avatarUrl}
                     alt={t.name}
@@ -64,10 +64,10 @@ export function Testimonials() {
                   />
                 </div>
                 <div>
-                  <h4 className="font-semibold text-slate-900 text-sm">
+                  <h4 className="font-semibold text-slate-900 dark:text-white text-sm">
                     {t.name}
                   </h4>
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-slate-500 dark:text-slate-400">
                     {t.serviceUsed}
                   </span>
                 </div>

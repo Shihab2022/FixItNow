@@ -41,7 +41,7 @@ const highlights = [
 
 export default function AboutSection() {
   return (
-    <section id="about" className="py-24  relative overflow-hidden">
+    <section id="about" className="relative z-10 overflow-hidden py-24">
       <div className="absolute top-0 right-1/4 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
 
@@ -54,18 +54,18 @@ export default function AboutSection() {
             transition={{ duration: 0.6 }}
             className="space-y-6"
           >
-            <span className="px-3.5 py-1.5 bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded-full text-xs font-bold uppercase tracking-wider">
+            <span className="px-3.5 py-1.5 bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 rounded-full text-xs font-bold uppercase tracking-wider">
               About FixIt Platform
             </span>
 
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight tracking-tight text-black">
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight tracking-tight text-slate-900 dark:text-white">
               Redefining Home Services with{" "}
-              <span className="text-transparent bg-clip-text bg-linear-to-r from-blue-400 to-teal-400">
+              <span className="text-transparent bg-clip-text bg-linear-to-r from-blue-600 to-teal-500 dark:from-blue-400 dark:to-teal-400">
                 Trust & Transparency
               </span>
             </h2>
 
-            <p className="text-slate-400 text-sm sm:text-base leading-relaxed">
+            <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base leading-relaxed">
               FixIt was built to solve the hassle of finding reliable home
               repair professionals. We connect homeowners directly with top-tier
               plumbers, electricians, and technicians—offering transparent
@@ -78,14 +78,14 @@ export default function AboutSection() {
                 const Icon = item.icon;
                 return (
                   <div key={idx} className="flex gap-4 items-start">
-                    <div className="p-3  border border-slate-700/80 text-blue-400 rounded-xl shrink-0 mt-1">
+                    <div className="p-3 border border-slate-200 bg-blue-50/70 text-blue-600 dark:border-slate-700/80 dark:bg-slate-800/60 dark:text-blue-400 rounded-xl shrink-0 mt-1">
                       <Icon className="text-xl" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-black text-base">
+                      <h3 className="font-bold text-slate-900 dark:text-white text-base">
                         {item.title}
                       </h3>
-                      <p className="text-slate-400 text-xs sm:text-sm mt-0.5 leading-relaxed">
+                      <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm mt-0.5 leading-relaxed">
                         {item.description}
                       </p>
                     </div>
@@ -103,7 +103,7 @@ export default function AboutSection() {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="relative"
           >
-            <div className="relative rounded-3xl overflow-hidden border border-slate-800 bg-slate-800/40 p-3 backdrop-blur-xl">
+            <div className="relative rounded-3xl overflow-hidden border border-slate-200 bg-white/80 dark:border-slate-800 dark:bg-slate-800/40 p-3 backdrop-blur-xl shadow-lg">
               <Image
                 src="https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&q=80&w=1000"
                 alt="Professional technician servicing equipment"

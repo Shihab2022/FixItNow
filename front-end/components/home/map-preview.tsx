@@ -131,11 +131,11 @@ export default function MapPreview() {
 
       {/* Floating info chips */}
       <div className="pointer-events-none absolute left-3 top-3 z-10 flex flex-col items-start gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-slate-700 shadow-md backdrop-blur">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-slate-700 shadow-md backdrop-blur dark:bg-slate-900/90 dark:text-slate-100">
           <span className="h-2 w-2 rounded-full bg-blue-500" />
           4 technicians on duty
         </span>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-slate-700 shadow-md backdrop-blur">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-slate-700 shadow-md backdrop-blur dark:bg-slate-900/90 dark:text-slate-100">
           <span className="h-2 w-2 rounded-full bg-amber-500" />
           2 open tasks nearby
         </span>

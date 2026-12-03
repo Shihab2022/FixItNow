@@ -57,13 +57,13 @@ const REASONS = [
 
 export function WhyChooseUs() {
   return (
-    <section className="">
+    <section className="relative z-10 py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto">
-          <h2 className="font-bold text-3xl tracking-tight sm:text-4xl">
+          <h2 className="font-bold text-3xl tracking-tight text-slate-900 dark:text-white sm:text-4xl">
             Why Choose FixItNow
           </h2>
-          <p className="mt-3 text-slate-400">
+          <p className="mt-3 text-slate-600 dark:text-slate-400">
             We set the standard for quality, security, and convenience in home
             services.
           </p>
@@ -76,15 +76,15 @@ export function WhyChooseUs() {
               <motion.div
                 key={i}
                 whileHover={{ y: -5 }}
-                className="rounded-3xl border border-slate-800  p-6 backdrop-blur-xs"
+                className="rounded-3xl border border-slate-200/80 bg-white/80 p-6 shadow-xs backdrop-blur-xs transition dark:border-slate-800 dark:bg-slate-900/70"
               >
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600/20 text-blue-400">
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-600/20 dark:text-blue-400">
                   <Icon className="h-6 w-6" />
                 </div>
-                <h3 className="font-semibold text-lg text-black">
+                <h3 className="font-semibold text-lg text-slate-900 dark:text-white">
                   {item.title}
                 </h3>
-                <p className="mt-2 text-xs text-black leading-relaxed">
+                <p className="mt-2 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                   {item.desc}
                 </p>
               </motion.div>

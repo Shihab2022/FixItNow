@@ -65,13 +65,13 @@ export function PopularCategories() {
     fetchCategories();
   }, [fetchCategories]);
   return (
-    <section className="py-20 bg-slate-50/50">
+    <section className="relative z-10 bg-slate-50/50 py-20 transition-colors dark:bg-slate-900/40">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center">
-          <h2 className="font-bold text-slate-900 text-3xl tracking-tight sm:text-4xl">
+          <h2 className="font-bold text-slate-900 dark:text-white text-3xl tracking-tight sm:text-4xl">
             Popular Categories
           </h2>
-          <p className="mt-3 text-slate-600">
+          <p className="mt-3 text-slate-600 dark:text-slate-400">
             Find top-rated technicians for every household need.
           </p>
         </div>
@@ -93,15 +93,15 @@ export function PopularCategories() {
                       exit={{ opacity: 0, scale: 0.95 }}
                       whileHover={{ y: -6 }}
                       transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                      className="group flex flex-col items-center rounded-3xl border border-slate-200/80 bg-white p-6 text-center shadow-xs transition hover:border-blue-300 hover:shadow-lg cursor-pointer"
+                      className="group flex flex-col items-center rounded-3xl border border-slate-200/80 bg-white p-6 text-center shadow-xs transition hover:border-blue-300 hover:shadow-lg cursor-pointer dark:border-slate-800 dark:bg-slate-900/80 dark:hover:border-blue-500/60"
                     >
-                      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 transition group-hover:bg-blue-600 group-hover:text-white">
+                      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 transition group-hover:bg-blue-600 group-hover:text-white dark:bg-blue-950/70 dark:text-blue-400">
                         <IconComponent className="h-7 w-7" />
                       </div>
-                      <h3 className="font-semibold text-slate-900 text-base">
+                      <h3 className="font-semibold text-slate-900 dark:text-white text-base">
                         {cat.title}
                       </h3>
-                      <span className="mt-1 text-xs text-slate-500 font-medium">
+                      <span className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-medium">
                         {cat.techniciansCount != null
                           ? `${cat.techniciansCount} Techs`
                           : cat.count}
@@ -118,7 +118,7 @@ export function PopularCategories() {
             <Link href="/category">
               <button
                 disabled={isLoading}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-2xl text-sm font-bold text-blue-700 "
+                className="inline-flex cursor-pointer items-center gap-2 rounded-2xl text-sm font-bold text-blue-700 dark:text-blue-400"
               >
                 <>
                   Show All Categories ({categories.length}){" "}

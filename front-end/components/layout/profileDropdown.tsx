@@ -6,11 +6,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { USER_PROFILE, DROPDOWN_MENU_ITEMS } from "@/mock/dropdownConfig";
 import { logout } from "@/service/auth";
+import { useTheme } from "@/components/theme/ThemeProvider";
 
 const ProfileDropdown = ({ user }: { user: any }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const { theme, toggleTheme, mounted } = useTheme();
+  const isDarkMode = mounted && theme === "dark";
   const dropdownRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -31,40 +34,44 @@ const ProfileDropdown = ({ user }: { user: any }) => {
     <div className="relative inline-block text-left" ref={dropdownRef}>
       <div
         onClick={() => setIsOpen((prev) => !prev)}
-        className="cursor-pointer h-12 w-12 rounded-full overflow-hidden border border-slate-200"
+        className="relative h-10 w-10 cursor-pointer overflow-hidden rounded-full border border-slate-200 dark:border-slate-700"
       >
         <Image
           src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop"
           alt="Avatar"
           fill
-          className="object-cover rounded-full"
+          className="rounded-full object-cover"
         />
       </div>
 
       {isOpen && (
-        <div className="absolute -left-5 mt-2  z-50 bg-slate-50 border border-default-medium rounded-2xl shadow-lg w-72">
+        <div className="absolute right-0 z-50 mt-2 w-72 rounded-2xl border border-slate-200 bg-white shadow-lg dark:border-slate-800 dark:bg-slate-900">
           <div className="p-2">
-            <div className="flex items-center px-2.5 p-2 space-x-1.5 text-sm bg-neutral-secondary-strong rounded">
+            <div className="flex items-center space-x-2 rounded-xl bg-slate-100 p-2.5 text-sm dark:bg-slate-800/80">
               <Image
-                className="w-8 h-8 rounded-full"
+                className="h-8 w-8 rounded-full"
                 src={USER_PROFILE.avatarUrl}
-                alt={user.name}
+                alt={user?.name || "User"}
                 width={32}
                 height={32}
               />
-              <div className="text-sm">
-                <div className="font-medium text-heading">{user.name}</div>
-                <div className="truncate text-body">
-                  {user.email.slice(0, 15)}...
+              <div className="min-w-0 text-sm">
+                <div className="truncate font-medium text-slate-900 dark:text-white">
+                  {user?.name || "User"}
+                </div>
+                <div className="truncate text-xs text-slate-500 dark:text-slate-400">
+                  {user?.email ? `${user.email.slice(0, 18)}...` : ""}
                 </div>
               </div>
-              <span className="bg-brand-softer border border-brand-subtle text-fg-brand-strong text-xs font-medium px-1.5 py-0.5 rounded ms-auto">
-                {user.role}
-              </span>
+              {user?.role && (
+                <span className="ms-auto rounded-md border border-blue-200 bg-blue-50 px-1.5 py-0.5 text-xs font-medium text-blue-700 dark:border-blue-800 dark:bg-blue-950/70 dark:text-blue-300">
+                  {user.role}
+                </span>
+              )}
             </div>
           </div>
 
-          <ul className="px-2 pb-2 text-sm text-body font-medium">
+          <ul className="px-2 pb-2 text-sm font-medium text-slate-700 dark:text-slate-200">
             {DROPDOWN_MENU_ITEMS.map((item) => {
               const IconComponent = item.icon;
 
@@ -73,20 +80,20 @@ const ProfileDropdown = ({ user }: { user: any }) => {
                   key={item.id}
                   className={`${
                     item.hasDividerTop
-                      ? "border-t border-default-medium pt-1.5 mt-1.5"
+                      ? "mt-1.5 border-t border-slate-200 pt-1.5 dark:border-slate-800"
                       : ""
                   }`}
                 >
                   <div
-                    className={`flex items-center justify-between w-full p-2 rounded hover:bg-neutral-tertiary-medium ${
+                    className={`flex w-full items-center justify-between rounded-lg p-2 transition hover:bg-slate-100 dark:hover:bg-slate-800 ${
                       item.isDanger
-                        ? "text-fg-danger"
-                        : "hover:text-heading text-body"
+                        ? "text-rose-600 dark:text-rose-400"
+                        : "text-slate-700 hover:text-slate-900 dark:text-slate-200 dark:hover:text-white"
                     }`}
                   >
                     <Link
                       href={item.path}
-                      className="inline-flex items-center w-full"
+                      className="inline-flex w-full items-center"
                       onClick={() => {
                         if (item.id === "signout") {
                           logout();
@@ -95,18 +102,18 @@ const ProfileDropdown = ({ user }: { user: any }) => {
                         setIsOpen(false);
                       }}
                     >
-                      <IconComponent className="w-4 h-4 me-1.5 shrink-0" />
+                      <IconComponent className="me-1.5 h-4 w-4 shrink-0" />
                       <span>{item.label}</span>
                     </Link>
                     {item.hasToggle && (
-                      <label className="inline-flex items-center cursor-pointer ms-auto">
+                      <label className="ms-auto inline-flex cursor-pointer items-center">
                         <input
                           type="checkbox"
                           checked={isDarkMode}
-                          onChange={() => setIsDarkMode((prev) => !prev)}
-                          className="sr-only peer"
+                          onChange={toggleTheme}
+                          className="peer sr-only"
                         />
-                        <div className="relative w-9 h-5 bg-neutral-quaternary peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-soft rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-buffer after:content-[''] after:absolute after:top-0.5 after:inset-s-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand" />
+                        <div className="peer relative h-5 w-9 rounded-full bg-slate-300 after:absolute after:inset-s-0.5 after:top-0.5 after:h-4 after:w-4 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:bg-blue-600 peer-checked:after:translate-x-full peer-focus:outline-none dark:bg-slate-700" />
                         <span className="sr-only">Toggle dark mode</span>
                       </label>
                     )}
