@@ -9,3 +9,14 @@ export const authLimiter = rateLimit({
         message: "Too many requests from this IP, please try again after 15 minutes",
     },
 });
+
+export const aiLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 25,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        success: false,
+        message: "Too many AI diagnosis requests from this IP, please try again in a few minutes.",
+    },
+});

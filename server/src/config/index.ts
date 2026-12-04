@@ -63,4 +63,15 @@ export default {
   contact: {
     email: process.env.CONTACT_EMAIL || process.env.ADMIN_EMAIL,
   },
+  ai: {
+    provider: process.env.AI_PROVIDER || 'auto',
+    gemini_api_key: process.env.GEMINI_API_KEY,
+    gemini_model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+    groq_api_key: process.env.GROQ_API_KEY,
+    groq_model: process.env.GROQ_MODEL || 'meta-llama/llama-4-scout-17b-16e-instruct',
+    openrouter_api_key: process.env.OPENROUTER_API_KEY,
+    openrouter_model: process.env.OPENROUTER_MODEL || 'google/gemini-2.0-flash-exp:free',
+    ollama_base_url: process.env.OLLAMA_BASE_URL,
+    ollama_model: process.env.OLLAMA_MODEL || 'llama3.2-vision',
+  },
 };

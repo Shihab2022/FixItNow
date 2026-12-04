@@ -38,7 +38,17 @@ export default function LoginPage() {
         localStorage.setItem("accessToken", accessToken);
         showToast(toastTypes.SUCCESS, "Login successful!");
 
-        // Redirect to the dashboard that matches the user role
+        // Redirect to requested page (if safe relative path) or dashboard matching the user role
+        const params =
+          typeof window !== "undefined"
+            ? new URLSearchParams(window.location.search)
+            : null;
+        const redirectTo = params?.get("redirect");
+        if (redirectTo && redirectTo.startsWith("/") && !redirectTo.startsWith("//")) {
+          router.push(redirectTo);
+          return;
+        }
+
         const me = await getMe();
         const role = me?.data?.data?.role;
         if (role === "ADMIN") {

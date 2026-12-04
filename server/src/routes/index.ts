@@ -12,6 +12,7 @@ import { UploadsRouter } from "../modules/uploads/uploads.route";
 import { ContactRouter } from "../modules/contact/contact.route";
 import { MapRouter } from "../modules/map/map.route";
 import { JobRequestRouter } from "../modules/jobRequests/jobRequests.route";
+import { AiRouter } from "../modules/ai/ai.route";
 const router = express.Router();
 
 const moduleRoutes = [
@@ -66,6 +67,10 @@ const moduleRoutes = [
   {
     path: "/job-requests",
     endPoint: JobRequestRouter,
+  },
+  {
+    path: "/ai",
+    endPoint: AiRouter,
   },
 ];
 

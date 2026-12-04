@@ -4,6 +4,11 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: typeof __dirname !== "undefined" ? __dirname : process.cwd(),
   },
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "12mb",
+    },
+  },
   images: {
     remotePatterns: [
       {
@@ -17,6 +22,9 @@ const nextConfig: NextConfig = {
       },
       {
         hostname: "api.dicebear.com",
+      },
+      {
+        hostname: "res.cloudinary.com",
       },
     ],
   },

@@ -14,6 +14,7 @@ import {
   FiBriefcase,
   FiMapPin,
   FiList,
+  FiCamera,
 } from "react-icons/fi";
 import { CgProfile } from "react-icons/cg";
 import { TbBrandBooking } from "react-icons/tb";
@@ -38,6 +39,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ role }) => {
   const navMap: Record<"CUSTOMER" | "TECHNICIAN" | "ADMIN", NavItem[]> = {
     CUSTOMER: [
       { name: "Map", href: "/map", icon: FiMapPin, absolute: true },
+      { name: "AI Diagnose", href: "/diagnose", icon: FiCamera, absolute: true },
       { name: "Profile", href: "/", icon: CgProfile },
       // { name: "Overview", href: "/customer", icon: FiHome },
       { name: "Bookings", href: "/customer/bookings", icon: FiCalendar },

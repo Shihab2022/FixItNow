@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { CheckCircle2, Star, ShieldCheck, ArrowRight } from "lucide-react";
+import { CheckCircle2, Star, ShieldCheck, ArrowRight, Camera } from "lucide-react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 
@@ -38,6 +38,12 @@ export function HeroSection() {
                   className="inline-flex items-center gap-2 rounded-2xl bg-blue-600 px-6 py-3.5 font-semibold text-white shadow-md transition hover:bg-blue-700"
                 >
                   Find Services <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/diagnose"
+                  className="inline-flex items-center gap-2 rounded-2xl bg-teal-600 px-6 py-3.5 font-semibold text-white shadow-md transition hover:bg-teal-700"
+                >
+                  <Camera className="h-4 w-4" /> Snap &amp; Diagnose (AI)
                 </Link>
                 <a
                   href="#technician"

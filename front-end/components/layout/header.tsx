@@ -57,6 +57,12 @@ export function Header({ user }: { user?: any }) {
           >
             Contact
           </Link>
+          <Link
+            href="/diagnose"
+            className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 transition hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60"
+          >
+            AI Diagnose
+          </Link>
           {user?.role && (
             <>
               <Link
@@ -148,6 +154,13 @@ export function Header({ user }: { user?: any }) {
               </Link>
               <Link href="#contact" onClick={() => setIsMobileMenuOpen(false)}>
                 Contact
+              </Link>
+              <Link
+                href="/diagnose"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="text-blue-600 dark:text-blue-400 font-semibold"
+              >
+                AI Diagnose
               </Link>
               {user?.role && (
                 <>

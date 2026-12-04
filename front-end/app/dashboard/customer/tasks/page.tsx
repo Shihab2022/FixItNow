@@ -17,6 +17,7 @@ import {
   ChevronRight,
   ClipboardList,
   CheckCircle2,
+  Sparkles,
 } from "lucide-react";
 import {
   createJobRequest,
@@ -25,6 +26,11 @@ import {
 } from "@/service/map";
 import { showToast } from "@/components/toast/toast";
 import { toastTypes } from "@/app/constant";
+import SnapDiagnose from "@/components/ai/SnapDiagnose";
+import {
+  consumeDiagnosisJobDraft,
+  DiagnosisJobDraft,
+} from "@/lib/diagnosisDraft";
 
 const STATUS_STYLES: Record<string, string> = {
   OPEN: "bg-emerald-50 text-emerald-700 border-emerald-200",
@@ -50,6 +56,7 @@ export default function CustomerTasksPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [showingForm, setShowingForm] = useState(false);
+  const [showingDiagnose, setShowingDiagnose] = useState(false);
 
   const [form, setForm] = useState(EMPTY_FORM);
 
@@ -70,7 +77,39 @@ export default function CustomerTasksPage() {
       if (res?.data?.success) setCategories(res.data.data || []);
     });
     fetchMyTasks().finally(() => setLoading(false));
+
+    const draft = consumeDiagnosisJobDraft();
+    if (draft) {
+      setForm((prev) => ({
+        ...prev,
+        title: draft.title || prev.title,
+        description: draft.description || prev.description,
+        categoryId: draft.categoryId || prev.categoryId,
+        budget: draft.budget || prev.budget,
+      }));
+      setShowingForm(true);
+      showToast(
+        toastTypes.SUCCESS,
+        "AI diagnosis pre-filled your task! Add your location and submit.",
+      );
+    }
   }, [fetchMyTasks]);
+
+  const handleApplyDiagnosisDraft = (draft: DiagnosisJobDraft) => {
+    setForm((prev) => ({
+      ...prev,
+      title: draft.title || prev.title,
+      description: draft.description || prev.description,
+      categoryId: draft.categoryId || prev.categoryId,
+      budget: draft.budget || prev.budget,
+    }));
+    setShowingDiagnose(false);
+    setShowingForm(true);
+    showToast(
+      toastTypes.SUCCESS,
+      "Diagnosis applied to task form! Set your location and submit.",
+    );
+  };
 
   useEffect(() => {
     return () => {
@@ -218,21 +257,53 @@ export default function CustomerTasksPage() {
             Post a task and let nearby technicians apply for it.
           </p>
         </div>
-        <button
-          onClick={() => setShowingForm((v) => !v)}
-          className="inline-flex items-center gap-2 w-fit px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-lg transition-colors shadow-sm"
-        >
-          {showingForm ? (
-            <>
-              <X className="w-4 h-4" /> Cancel
-            </>
-          ) : (
-            <>
-              <Plus className="w-4 h-4" /> Post a New Task
-            </>
-          )}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setShowingDiagnose((v) => !v);
+              setShowingForm(false);
+            }}
+            className="inline-flex items-center gap-2 w-fit px-4 py-2.5 bg-teal-600 hover:bg-teal-500 text-white font-semibold text-xs rounded-lg transition-colors shadow-sm cursor-pointer"
+          >
+            {showingDiagnose ? (
+              <>
+                <X className="w-4 h-4" /> Close AI Diagnose
+              </>
+            ) : (
+              <>
+                <Sparkles className="w-4 h-4" /> Snap &amp; Diagnose (AI)
+              </>
+            )}
+          </button>
+          <button
+            onClick={() => {
+              setShowingForm((v) => !v);
+              setShowingDiagnose(false);
+            }}
+            className="inline-flex items-center gap-2 w-fit px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-lg transition-colors shadow-sm cursor-pointer"
+          >
+            {showingForm ? (
+              <>
+                <X className="w-4 h-4" /> Cancel
+              </>
+            ) : (
+              <>
+                <Plus className="w-4 h-4" /> Post a New Task
+              </>
+            )}
+          </button>
+        </div>
       </div>
+      {showingDiagnose && (
+        <div className="animate-in fade-in duration-200">
+          <SnapDiagnose
+            compact
+            user={{ role: "CUSTOMER" }}
+            onPostAsJobRequest={handleApplyDiagnosisDraft}
+          />
+        </div>
+      )}
       {showingForm && (
         <form
           onSubmit={handleSubmit}
