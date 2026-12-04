@@ -2,9 +2,12 @@ import axios from "axios";
 import config from "../../config";
 import ApiError from "../../helpars/ApiError";
 import httpStatus from "http-status";
-import { AiRawDiagnosis, AiRawDiagnosisSchema, CategorySummary, ImageInput } from "./ai.types";
-
-type ProviderId = "gemini" | "groq" | "openrouter" | "ollama";
+import {
+  AiRawDiagnosis,
+  AiRawDiagnosisSchema,
+  CategorySummary,
+  ImageInput,
+} from "./ai.types";
 
 interface ProviderResult {
   diagnosis: AiRawDiagnosis;
@@ -81,16 +84,106 @@ const parseDiagnosis = (rawText: string): AiRawDiagnosis => {
   return AiRawDiagnosisSchema.parse(parsedJson);
 };
 
-const callGemini = async (
-  prompt: string,
+export const isGeminiConfigured = (): boolean => {
+  return Boolean(config.ai.gemini_api_key);
+};
+
+/** Discover active generateContent Gemini models from Google's ListModels API */
+const discoverGeminiModels = async (apiKey: string): Promise<string[]> => {
+  try {
+    const res = await axios.get(
+      `https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`,
+      { timeout: 15000 },
+    );
+    const models: any[] = res.data?.models || [];
+    const usable = models
+      .filter(
+        (m) =>
+          typeof m?.name === "string" &&
+          m.name.includes("gemini") &&
+          Array.isArray(m.supportedGenerationMethods) &&
+          m.supportedGenerationMethods.includes("generateContent") &&
+          !m.name.includes("embedding") &&
+          !m.name.includes("tts") &&
+          !m.name.includes("image-generation"),
+      )
+      .map((m) => m.name.replace(/^models\//, ""));
+
+    // Prefer flash models first (fast & free-tier friendly)
+    usable.sort((a, b) => {
+      const score = (name: string) => {
+        if (name.includes("2.5-flash") && !name.includes("lite")) return 0;
+        if (name.includes("2.5-flash")) return 1;
+        if (name.includes("2.0-flash") && !name.includes("lite")) return 2;
+        if (name.includes("flash")) return 3;
+        return 4;
+      };
+      return score(a) - score(b);
+    });
+
+    return usable;
+  } catch {
+    return [];
+  }
+};
+
+const invokeGeminiModel = async (
+  apiKey: string,
+  model: string,
+  parts: any[],
+  useJsonMimeType: boolean,
+): Promise<ProviderResult> => {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+  const generationConfig: Record<string, any> = { temperature: 0.2 };
+  if (useJsonMimeType) {
+    generationConfig.responseMimeType = "application/json";
+  }
+
+  const res = await axios.post(
+    url,
+    {
+      contents: [{ role: "user", parts }],
+      generationConfig,
+    },
+    { timeout: 45000 },
+  );
+
+  const text =
+    res.data?.candidates?.[0]?.content?.parts
+      ?.map((p: any) => p?.text || "")
+      .join("") || "";
+  if (!text) throw new Error(`Empty response from Gemini (${model})`);
+
+  return {
+    diagnosis: parseDiagnosis(text),
+    providerUsed: `gemini:${model}`,
+  };
+};
+
+export const runGeminiDiagnosis = async (
+  categories: CategorySummary[],
   images: ImageInput[],
+  description?: string,
+  location?: string,
 ): Promise<ProviderResult> => {
   const apiKey = config.ai.gemini_api_key;
-  if (!apiKey) throw new Error("GEMINI_API_KEY not set");
+  if (!apiKey) {
+    throw new ApiError(
+      httpStatus.SERVICE_UNAVAILABLE,
+      "Gemini AI is not configured. Please set GEMINI_API_KEY in server/.env (free at Google AI Studio: https://aistudio.google.com/apikey).",
+    );
+  }
 
+  const prompt = buildPrompt(categories, description, location);
   const primaryModel = config.ai.gemini_model || "gemini-2.5-flash";
-  const modelsToTry = Array.from(
-    new Set([primaryModel, "gemini-2.0-flash", "gemini-1.5-flash"]),
+  const initialCandidates = Array.from(
+    new Set([
+      primaryModel,
+      "gemini-2.5-flash",
+      "gemini-2.5-flash-lite",
+      "gemini-2.0-flash",
+      "gemini-2.0-flash-lite",
+    ]),
   );
 
   const parts: any[] = [{ text: prompt }];
@@ -103,246 +196,72 @@ const callGemini = async (
     });
   }
 
-  let lastError: any;
-  for (const model of modelsToTry) {
-    try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
-      const res = await axios.post(
-        url,
-        {
-          contents: [{ role: "user", parts }],
-          generationConfig: {
-            temperature: 0.2,
-            responseMimeType: "application/json",
-          },
-        },
-        { timeout: 45000 },
-      );
-
-      const text =
-        res.data?.candidates?.[0]?.content?.parts
-          ?.map((p: any) => p?.text || "")
-          .join("") || "";
-      if (!text) throw new Error(`Empty response from Gemini (${model})`);
-
-      return {
-        diagnosis: parseDiagnosis(text),
-        providerUsed: `gemini:${model}`,
-      };
-    } catch (err: any) {
-      lastError = err;
-      const status = err?.response?.status;
-      // Try next fallback model if model is not found (404) or rate-limited (429)
-      if (status === 404 || status === 429) continue;
-      throw err;
-    }
-  }
-  throw lastError;
-};
-
-const buildOpenAiVisionContent = (prompt: string, images: ImageInput[]) => {
-  const content: any[] = [{ type: "text", text: prompt }];
-  for (const img of images) {
-    content.push({
-      type: "image_url",
-      image_url: {
-        url: `data:${img.mimeType};base64,${img.buffer.toString("base64")}`,
-      },
-    });
-  }
-  return content;
-};
-
-const callGroq = async (
-  prompt: string,
-  images: ImageInput[],
-): Promise<ProviderResult> => {
-  const apiKey = config.ai.groq_api_key;
-  if (!apiKey) throw new Error("GROQ_API_KEY not set");
-
-  const model =
-    config.ai.groq_model || "meta-llama/llama-4-scout-17b-16e-instruct";
-
-  const res = await axios.post(
-    "https://api.groq.com/openai/v1/chat/completions",
-    {
-      model,
-      temperature: 0.2,
-      response_format: { type: "json_object" },
-      messages: [
-        {
-          role: "user",
-          content: buildOpenAiVisionContent(prompt, images),
-        },
-      ],
-    },
-    {
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      timeout: 45000,
-    },
-  );
-
-  const text = res.data?.choices?.[0]?.message?.content || "";
-  if (!text) throw new Error("Empty response from Groq");
-
-  return {
-    diagnosis: parseDiagnosis(text),
-    providerUsed: `groq:${model}`,
-  };
-};
-
-const callOpenRouter = async (
-  prompt: string,
-  images: ImageInput[],
-): Promise<ProviderResult> => {
-  const apiKey = config.ai.openrouter_api_key;
-  if (!apiKey) throw new Error("OPENROUTER_API_KEY not set");
-
-  const primaryModel =
-    config.ai.openrouter_model || "google/gemini-2.0-flash-exp:free";
-  const modelsToTry = Array.from(
-    new Set([
-      primaryModel,
-      "qwen/qwen2.5-vl-72b-instruct:free",
-      "meta-llama/llama-3.2-11b-vision-instruct:free",
-    ]),
-  );
-
-  let lastError: any;
-  for (const model of modelsToTry) {
-    try {
-      const res = await axios.post(
-        "https://openrouter.ai/api/v1/chat/completions",
-        {
-          model,
-          temperature: 0.2,
-          messages: [
-            {
-              role: "user",
-              content: buildOpenAiVisionContent(prompt, images),
-            },
-          ],
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${apiKey}`,
-            "Content-Type": "application/json",
-            "HTTP-Referer": config.front_end_base_url,
-            "X-Title": "FixItNow Snap & Diagnose",
-          },
-          timeout: 45000,
-        },
-      );
-
-      const text = res.data?.choices?.[0]?.message?.content || "";
-      if (!text) throw new Error(`Empty response from OpenRouter (${model})`);
-
-      return {
-        diagnosis: parseDiagnosis(text),
-        providerUsed: `openrouter:${model}`,
-      };
-    } catch (err: any) {
-      lastError = err;
-      const status = err?.response?.status;
-      if (status === 404 || status === 429 || status === 503) continue;
-      throw err;
-    }
-  }
-  throw lastError;
-};
-
-const callOllama = async (
-  prompt: string,
-  images: ImageInput[],
-): Promise<ProviderResult> => {
-  const baseUrl = config.ai.ollama_base_url;
-  if (!baseUrl) throw new Error("OLLAMA_BASE_URL not set");
-
-  const model = config.ai.ollama_model || "llama3.2-vision";
-  const cleanBase = baseUrl.replace(/\/+$/, "");
-
-  const res = await axios.post(
-    `${cleanBase}/api/chat`,
-    {
-      model,
-      stream: false,
-      format: "json",
-      messages: [
-        {
-          role: "user",
-          content: prompt,
-          images: images.map((img) => img.buffer.toString("base64")),
-        },
-      ],
-    },
-    { timeout: 90000 },
-  );
-
-  const text = res.data?.message?.content || "";
-  if (!text) throw new Error("Empty response from Ollama");
-
-  return {
-    diagnosis: parseDiagnosis(text),
-    providerUsed: `ollama:${model}`,
-  };
-};
-
-export const getConfiguredProviders = (): ProviderId[] => {
-  const available: ProviderId[] = [];
-  if (config.ai.gemini_api_key) available.push("gemini");
-  if (config.ai.groq_api_key) available.push("groq");
-  if (config.ai.openrouter_api_key) available.push("openrouter");
-  if (config.ai.ollama_base_url) available.push("ollama");
-
-  const preferred = config.ai.provider?.toLowerCase() as ProviderId | "auto" | undefined;
-  if (preferred && preferred !== "auto" && available.includes(preferred)) {
-    return [preferred, ...available.filter((p) => p !== preferred)];
-  }
-  return available;
-};
-
-export const runFreeMultimodalDiagnosis = async (
-  categories: CategorySummary[],
-  images: ImageInput[],
-  description?: string,
-  location?: string,
-): Promise<ProviderResult> => {
-  const providers = getConfiguredProviders();
-  if (providers.length === 0) {
-    throw new ApiError(
-      httpStatus.SERVICE_UNAVAILABLE,
-      "No free AI vision provider is configured. Set GEMINI_API_KEY (free at Google AI Studio), GROQ_API_KEY, OPENROUTER_API_KEY, or OLLAMA_BASE_URL in server/.env.",
-    );
-  }
-
-  const prompt = buildPrompt(categories, description, location);
-  const runners: Record<ProviderId, () => Promise<ProviderResult>> = {
-    gemini: () => callGemini(prompt, images),
-    groq: () => callGroq(prompt, images),
-    openrouter: () => callOpenRouter(prompt, images),
-    ollama: () => callOllama(prompt, images),
-  };
-
+  const tried = new Set<string>();
   const errors: string[] = [];
-  for (const provider of providers) {
-    try {
-      return await runners[provider]();
-    } catch (err: any) {
-      const detail =
-        err?.response?.data?.error?.message ||
-        err?.response?.data?.message ||
-        err?.message ||
-        "Unknown error";
-      console.error(`[AI Diagnose] Provider ${provider} failed:`, detail);
-      errors.push(`${provider}: ${detail}`);
+
+  const tryCandidateList = async (candidates: string[]) => {
+    for (const model of candidates) {
+      if (tried.has(model)) continue;
+      tried.add(model);
+      try {
+        return await invokeGeminiModel(apiKey, model, parts, true);
+      } catch (err: any) {
+        const status = err?.response?.status;
+        const detail =
+          err?.response?.data?.error?.message ||
+          err?.response?.data?.message ||
+          err?.message ||
+          "Unknown Gemini error";
+
+        // Some models reject responseMimeType=application/json; retry plain JSON prompt
+        if (
+          status === 400 &&
+          detail.toLowerCase().includes("responsemimetype")
+        ) {
+          try {
+            return await invokeGeminiModel(apiKey, model, parts, false);
+          } catch (retryErr: any) {
+            const retryDetail =
+              retryErr?.response?.data?.error?.message ||
+              retryErr?.message ||
+              "Retry failed";
+            errors.push(`${model}: ${retryDetail}`);
+            continue;
+          }
+        }
+
+        errors.push(`${model} (${status || "ERR"}): ${detail}`);
+        // Try next candidate if model not found, quota/rate-limited, or temporarily unavailable
+        if (status === 404 || status === 429 || status === 503) {
+          continue;
+        }
+        // Invalid API key / bad request stops immediately
+        if (status === 400 || status === 401 || status === 403) {
+          throw new ApiError(
+            httpStatus.BAD_GATEWAY,
+            `Gemini API error (${model}): ${detail}`,
+          );
+        }
+      }
     }
+    return null;
+  };
+
+  const firstAttempt = await tryCandidateList(initialCandidates);
+  if (firstAttempt) return firstAttempt;
+
+  // Fallback: query ListModels dynamically in case Google renamed/restricted aliases for this key
+  const discovered = await discoverGeminiModels(apiKey);
+  if (discovered.length > 0) {
+    const secondAttempt = await tryCandidateList(discovered.slice(0, 5));
+    if (secondAttempt) return secondAttempt;
   }
+
+  const summary = errors[0] || "All Gemini models failed";
+  console.error("[AI Diagnose] Gemini failed across models:", errors);
 
   throw new ApiError(
     httpStatus.BAD_GATEWAY,
-    `All configured free AI providers failed (${errors.join(" | ")}). Please try again shortly.`,
+    `Gemini diagnosis failed (${summary}). Please try again shortly.`,
   );
 };

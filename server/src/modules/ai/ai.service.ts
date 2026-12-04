@@ -3,41 +3,22 @@ import ApiError from "../../helpars/ApiError";
 import httpStatus from "http-status";
 import { DiagnoseInput } from "./ai.types";
 import {
-  getConfiguredProviders,
-  runFreeMultimodalDiagnosis,
+  isGeminiConfigured,
+  runGeminiDiagnosis,
 } from "./ai.provider";
+import config from "../../config";
 
 const getStatus = () => {
-  const providers = getConfiguredProviders();
+  const configured = isGeminiConfigured();
   return {
-    configured: providers.length > 0,
-    activeProviders: providers,
-    supportedFreeProviders: [
-      {
-        id: "gemini",
-        envVar: "GEMINI_API_KEY",
-        defaultModel: "gemini-2.5-flash",
-        signupNote: "Free tier via Google AI Studio (aistudio.google.com)",
-      },
-      {
-        id: "groq",
-        envVar: "GROQ_API_KEY",
-        defaultModel: "meta-llama/llama-4-scout-17b-16e-instruct",
-        signupNote: "Free tier via GroqCloud (console.groq.com)",
-      },
-      {
-        id: "openrouter",
-        envVar: "OPENROUTER_API_KEY",
-        defaultModel: "google/gemini-2.0-flash-exp:free",
-        signupNote: "Free :free vision models via OpenRouter (openrouter.ai)",
-      },
-      {
-        id: "ollama",
-        envVar: "OLLAMA_BASE_URL",
-        defaultModel: "llama3.2-vision",
-        signupNote: "100% local & free via Ollama (ollama.com)",
-      },
-    ],
+    configured,
+    activeProviders: configured ? ["gemini"] : [],
+    provider: {
+      id: "gemini",
+      envVar: "GEMINI_API_KEY",
+      model: config.ai.gemini_model || "gemini-2.5-flash",
+      signupNote: "Free tier via Google AI Studio (aistudio.google.com)",
+    },
   };
 };
 
@@ -59,7 +40,7 @@ const diagnoseIssue = async (input: DiagnoseInput) => {
     orderBy: { name: "asc" },
   });
 
-  const { diagnosis, providerUsed } = await runFreeMultimodalDiagnosis(
+  const { diagnosis, providerUsed } = await runGeminiDiagnosis(
     categories,
     input.images,
     input.description,
