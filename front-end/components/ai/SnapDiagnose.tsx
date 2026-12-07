@@ -622,7 +622,7 @@ export default function SnapDiagnose({
                 href={
                   result.recommendedCategory.id
                     ? `/category/${result.recommendedCategory.id}`
-                    : "/Services"
+                    : "/services"
                 }
                 className="text-xs font-semibold text-blue-600 hover:underline flex items-center gap-1"
               >

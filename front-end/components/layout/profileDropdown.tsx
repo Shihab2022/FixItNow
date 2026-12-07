@@ -30,6 +30,8 @@ const ProfileDropdown = ({ user }: { user: any }) => {
     };
   }, []);
 
+  const avatarSrc = user?.photo || user?.avatarUrl || USER_PROFILE.avatarUrl;
+
   return (
     <div className="relative inline-block text-left" ref={dropdownRef}>
       <div
@@ -37,8 +39,8 @@ const ProfileDropdown = ({ user }: { user: any }) => {
         className="relative h-10 w-10 cursor-pointer overflow-hidden rounded-full border border-slate-200 dark:border-slate-700"
       >
         <Image
-          src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop"
-          alt="Avatar"
+          src={avatarSrc}
+          alt={user?.name || "Avatar"}
           fill
           className="rounded-full object-cover"
         />
@@ -49,8 +51,8 @@ const ProfileDropdown = ({ user }: { user: any }) => {
           <div className="p-2">
             <div className="flex items-center space-x-2 rounded-xl bg-slate-100 p-2.5 text-sm dark:bg-slate-800/80">
               <Image
-                className="h-8 w-8 rounded-full"
-                src={USER_PROFILE.avatarUrl}
+                className="h-8 w-8 rounded-full object-cover"
+                src={avatarSrc}
                 alt={user?.name || "User"}
                 width={32}
                 height={32}
@@ -60,7 +62,7 @@ const ProfileDropdown = ({ user }: { user: any }) => {
                   {user?.name || "User"}
                 </div>
                 <div className="truncate text-xs text-slate-500 dark:text-slate-400">
-                  {user?.email ? `${user.email.slice(0, 18)}...` : ""}
+                  {user?.email || ""}
                 </div>
               </div>
               {user?.role && (

@@ -83,7 +83,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/#faq"
+                  href="/support"
                   className="transition hover:text-slate-900 dark:hover:text-white"
                 >
                   FAQ

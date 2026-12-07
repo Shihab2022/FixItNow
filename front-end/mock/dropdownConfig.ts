@@ -2,12 +2,7 @@
 import { IconType } from "react-icons";
 import {
   HiOutlineUser,
-  // HiOutlineAdjustmentsHorizontal,
-  // HiOutlineLockClosed,
-  // HiOutlineBell,
-  // HiOutlineQuestionMarkCircle,
-  // HiOutlineMoon,
-  HiOutlineRocketLaunch,
+  HiOutlineQuestionMarkCircle,
   HiOutlineArrowRightOnRectangle,
 } from "react-icons/hi2";
 import { MdSpaceDashboard } from "react-icons/md";
@@ -82,10 +77,10 @@ export const DROPDOWN_MENU_ITEMS: MenuItem[] = [
   //   hasToggle: true,
   // },
   {
-    id: "upgrade",
-    label: "Upgrade to PRO",
-    path: "/upgrade",
-    icon: HiOutlineRocketLaunch,
+    id: "help",
+    label: "Help & Support",
+    path: "/support",
+    icon: HiOutlineQuestionMarkCircle,
     hasDividerTop: true,
   },
   {

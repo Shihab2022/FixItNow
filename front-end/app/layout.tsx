@@ -16,8 +16,7 @@ const themeInitScript = `
 (function() {
   try {
     var saved = localStorage.getItem('nearfix-theme');
-    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    var isDark = saved === 'dark' || (!saved && prefersDark);
+    var isDark = saved === 'dark';
     document.documentElement.classList.toggle('dark', isDark);
   } catch (e) {}
 })();

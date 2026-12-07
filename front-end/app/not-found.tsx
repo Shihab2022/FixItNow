@@ -45,28 +45,28 @@ export default function NotFound() {
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-left">
             <Link
-              href="/docs"
+              href="/about"
               className="flex items-start gap-3 p-4 rounded-lg hover:bg-slate-800/50 transition border border-transparent hover:border-slate-700"
             >
               <HiBookOpen className="w-9 h-9 text-indigo-400 mt-1 shrink-0" />
               <div>
                 <span className="font-semibold text-slate-100 block">
-                  Documentation
+                  About NearFix
                 </span>
                 <span className="text-sm text-slate-400">
-                  Read guides and API references.
+                  Learn how our platform works.
                 </span>
               </div>
             </Link>
 
             <Link
-              href="/search"
+              href="/services"
               className="flex items-start gap-3 p-4 rounded-lg hover:bg-slate-800/50 transition border border-transparent hover:border-slate-700"
             >
               <HiSearch className="w-9 h-9 text-purple-400 mt-1 shrink-0" />
               <div>
                 <span className="font-semibold text-slate-100 block">
-                  Search Site
+                  Browse Services
                 </span>
                 <span className="text-sm text-slate-400">
                   Find exactly what you need.

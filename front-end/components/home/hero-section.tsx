@@ -32,22 +32,22 @@ export function HeroSection() {
                 and mechanics. Upfront pricing and 100% satisfaction guaranteed.
               </p>
 
-              <div className="mt-8 flex flex-wrap gap-4">
+              <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:flex xl:flex-nowrap xl:items-center">
                 <Link
                   href="/services"
-                  className="inline-flex items-center gap-2 rounded-2xl bg-blue-600 px-6 py-3.5 font-semibold text-white shadow-md transition hover:bg-blue-700"
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-transparent bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-blue-700"
                 >
-                  Find Services <ArrowRight className="h-4 w-4" />
+                  Find Services <ArrowRight className="h-4 w-4 shrink-0" />
                 </Link>
                 <Link
                   href="/diagnose"
-                  className="inline-flex items-center gap-2 rounded-2xl bg-teal-600 px-6 py-3.5 font-semibold text-white shadow-md transition hover:bg-teal-700"
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-transparent bg-teal-600 px-4 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-teal-700"
                 >
-                  <Camera className="h-4 w-4" /> Snap &amp; Diagnose (AI)
+                  <Camera className="h-4 w-4 shrink-0" /> Snap &amp; Diagnose (AI)
                 </Link>
                 <a
-                  href="#technician"
-                  className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-6 py-3.5 font-semibold text-slate-800 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+                  href="/#technician"
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 sm:col-span-2 xl:col-span-1"
                 >
                   Become a Technician
                 </a>
@@ -99,7 +99,7 @@ export function HeroSection() {
                   duration: 4,
                   ease: "easeInOut",
                 }}
-                className="absolute -top-6 -left-6 rounded-2xl border border-slate-100 bg-white/95 p-4 shadow-lg backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95"
+                className="absolute -top-6 left-3 sm:-left-6 rounded-2xl border border-slate-100 bg-white/95 p-4 shadow-lg backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95"
               >
                 <div className="flex items-center gap-3">
                   <div className="relative h-12 w-12 rounded-full overflow-hidden border border-slate-200 dark:border-slate-700">
@@ -130,7 +130,7 @@ export function HeroSection() {
                   duration: 5,
                   ease: "easeInOut",
                 }}
-                className="absolute -bottom-6 -right-4 rounded-2xl border border-slate-100 bg-white/95 p-4 shadow-lg backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95"
+                className="absolute -bottom-6 right-3 sm:-right-4 rounded-2xl border border-slate-100 bg-white/95 p-4 shadow-lg backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95"
               >
                 <div className="flex items-center gap-3">
                   <span className="flex h-3 w-3 rounded-full bg-emerald-500 ring-4 ring-emerald-100 dark:ring-emerald-900/60" />

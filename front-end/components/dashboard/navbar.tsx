@@ -33,12 +33,13 @@ export function DashboardHeader({ user }: { user?: User }) {
         </Link>
 
         <div className="hidden items-center gap-3 md:flex">
-          <button
-            aria-label="Search"
+          <Link
+            href="/services"
+            aria-label="Search services"
             className="rounded-xl p-2.5 text-slate-600 transition hover:bg-slate-200/60 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
           >
             <Search className="h-5 w-5" />
-          </button>
+          </Link>
           <ThemeToggle />
           <ProfileDropdown user={user} />
         </div>

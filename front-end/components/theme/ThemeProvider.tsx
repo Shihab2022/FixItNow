@@ -21,24 +21,17 @@ const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 const STORAGE_KEY = "nearfix-theme";
 const THEME_EVENT = "nearfix-theme-change";
 
-function getSystemTheme(): Theme {
-  if (typeof window === "undefined") return "light";
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
-}
-
-function getStoredOrSystemTheme(): Theme {
+function getStoredTheme(): Theme {
   if (typeof window === "undefined") return "light";
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === "light" || saved === "dark") {
+    if (saved === "dark" || saved === "light") {
       return saved;
     }
   } catch {
     // Ignore storage access errors
   }
-  return getSystemTheme();
+  return "light";
 }
 
 function applyThemeToDocument(theme: Theme) {
@@ -47,29 +40,17 @@ function applyThemeToDocument(theme: Theme) {
 }
 
 function subscribeTheme(callback: () => void) {
-  const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
   const onThemeEvent = () => callback();
   const onStorage = (e: StorageEvent) => {
     if (e.key === STORAGE_KEY) callback();
   };
-  const onMediaChange = () => {
-    try {
-      if (!localStorage.getItem(STORAGE_KEY)) {
-        callback();
-      }
-    } catch {
-      callback();
-    }
-  };
 
   window.addEventListener(THEME_EVENT, onThemeEvent);
   window.addEventListener("storage", onStorage);
-  mediaQuery.addEventListener("change", onMediaChange);
 
   return () => {
     window.removeEventListener(THEME_EVENT, onThemeEvent);
     window.removeEventListener("storage", onStorage);
-    mediaQuery.removeEventListener("change", onMediaChange);
   };
 }
 
@@ -78,7 +59,7 @@ const emptySubscribe = () => () => {};
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const theme = useSyncExternalStore<Theme>(
     subscribeTheme,
-    getStoredOrSystemTheme,
+    getStoredTheme,
     () => "light",
   );
   const mounted = useSyncExternalStore(

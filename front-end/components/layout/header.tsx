@@ -34,25 +34,25 @@ export function Header({ user }: { user?: any }) {
             Home
           </Link>
           <Link
-            href="#services"
+            href="/#services"
             className="transition hover:text-slate-900 dark:hover:text-white"
           >
             Services
           </Link>
           <Link
-            href="#technicians"
+            href="/#technicians"
             className="transition hover:text-slate-900 dark:hover:text-white"
           >
             Technicians
           </Link>
           <Link
-            href="#about"
+            href="/#about"
             className="transition hover:text-slate-900 dark:hover:text-white"
           >
             About
           </Link>
           <Link
-            href="#contact"
+            href="/#contact"
             className="transition hover:text-slate-900 dark:hover:text-white"
           >
             Contact
@@ -83,12 +83,13 @@ export function Header({ user }: { user?: any }) {
 
         {/* Desktop Actions */}
         <div className="hidden items-center gap-3 md:flex">
-          <button
-            aria-label="Search"
+          <Link
+            href="/services"
+            aria-label="Search services"
             className="rounded-xl p-2.5 text-slate-600 transition hover:bg-slate-200/60 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
           >
             <Search className="h-5 w-5" />
-          </button>
+          </Link>
           <ThemeToggle />
           {user?.role ? (
             <ProfileDropdown user={user} />
@@ -140,19 +141,19 @@ export function Header({ user }: { user?: any }) {
               <Link href="/" onClick={() => setIsMobileMenuOpen(false)}>
                 Home
               </Link>
-              <Link href="#services" onClick={() => setIsMobileMenuOpen(false)}>
+              <Link href="/#services" onClick={() => setIsMobileMenuOpen(false)}>
                 Services
               </Link>
               <Link
-                href="#technicians"
+                href="/#technicians"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 Technicians
               </Link>
-              <Link href="#about" onClick={() => setIsMobileMenuOpen(false)}>
+              <Link href="/#about" onClick={() => setIsMobileMenuOpen(false)}>
                 About
               </Link>
-              <Link href="#contact" onClick={() => setIsMobileMenuOpen(false)}>
+              <Link href="/#contact" onClick={() => setIsMobileMenuOpen(false)}>
                 Contact
               </Link>
               <Link
