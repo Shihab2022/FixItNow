@@ -46,7 +46,7 @@ export default {
     // Dynamic "From" header: uses EMAIL_FROM env var when set, otherwise falls
     // back to a properly-formatted display name + the SMTP username so emails
     // always render from a recognizable, consistent sender address.
-    email_from: process.env.EMAIL_FROM || `FixItNow <${process.env.SMTP_USERNAME || 'noreply@fixitnow.com'}>`,
+    email_from: process.env.EMAIL_FROM || `NearFix <${process.env.SMTP_USERNAME || 'noreply@nearfix.com'}>`,
     currency_locale: process.env.CURRENCY_LOCALE,
     currency_code: process.env.CURRENCY_CODE,
     // Asia/Dhaka by default so dates/times in emails (bookings) render in the
@@ -58,7 +58,7 @@ export default {
     api_key: process.env.CLOUDINARY_API_KEY,
     api_secret: process.env.CLOUDINARY_API_SECRET,
     upload_preset: process.env.CLOUDINARY_UPLOAD_PRESET,
-    folder: process.env.CLOUDINARY_FOLDER || 'fixitnow',
+    folder: process.env.CLOUDINARY_FOLDER || 'nearfix',
   },
   contact: {
     email: process.env.CONTACT_EMAIL || process.env.ADMIN_EMAIL,

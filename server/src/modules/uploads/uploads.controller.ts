@@ -37,7 +37,7 @@ export const UploadImage = catchAsync(
             );
         }
 
-        const folder = config.cloudinary.folder || 'fixitnow';
+        const folder = config.cloudinary.folder || 'nearfix';
         const publicId = `${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
 
         const uploadStreamResult = await new Promise<{ secure_url: string; public_id: string }>(

@@ -10,6 +10,6 @@ export const notFound = (req: Request, res: Response) => {
 
 export const testingRoute = async (req: Request, res: Response) => {
   res.send({
-    message: `Hi Guys, Welcome to FixItNow Server !`,
+    message: `Hi Guys, Welcome to NearFix Server !`,
   });
 };

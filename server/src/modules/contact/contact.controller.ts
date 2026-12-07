@@ -35,7 +35,7 @@ const sendMessage = catchAsync(async (req: Request, res: Response) => {
         await enqueueEmail({
             idempotencyKey: `contact_${Date.now()}_${senderEmail}`,
             to: recipient,
-            subject: `[FixItNow Contact] ${emailSubject}`,
+            subject: `[NearFix Contact] ${emailSubject}`,
             templateName: 'contactMessage',
             templateData: {
                 senderName,

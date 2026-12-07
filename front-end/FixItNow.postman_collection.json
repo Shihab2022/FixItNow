@@ -453,7 +453,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"transactionId\": \"Fix-It-Now-1756905600000-483920\",\n  \"val_id\": \"2609031355AbCdEf\",\n  \"amount\": \"2500.00\",\n  \"status\": \"VALID\"\n}",
+              "raw": "{\n  \"transactionId\": \"NearFix-1756905600000-483920\",\n  \"val_id\": \"2609031355AbCdEf\",\n  \"amount\": \"2500.00\",\n  \"status\": \"VALID\"\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": {

@@ -122,7 +122,7 @@ const CreateNewBooking = async (req: any) => {
       },
     });
 
-    const transactionId = `Fix-It-Now-${Date.now()}-${Math.floor(
+    const transactionId = `NearFix-${Date.now()}-${Math.floor(
       Math.random() * 1000000,
     )}`;
 

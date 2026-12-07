@@ -231,7 +231,7 @@ export class NotificationService {
             await this.dispatch(
                 `evt_created_admin_${booking.id}`,
                 this.adminEmail,
-                'New Booking Created on FixItNow',
+                'New Booking Created on NearFix',
                 'adminBookingAlert',
                 {
                     event: 'New Booking Created',
@@ -350,7 +350,7 @@ export class NotificationService {
             await this.dispatch(
                 `evt_pay_success_admin_${payment.transactionId}`,
                 this.adminEmail,
-                'Payment Received on FixItNow',
+                'Payment Received on NearFix',
                 'adminBookingAlert',
                 {
                     event: 'Payment Received',

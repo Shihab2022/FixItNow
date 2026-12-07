@@ -69,7 +69,7 @@ const register = async (payload: RegisterUserPayload) => {
     });
     const notifyMsg = {
       to: [email],
-      from: `"FixItNow" <${config.smtp.user_name}>`,
+      from: `"NearFix" <${config.smtp.user_name}>`,
       subject: emailSenderMessages.WELCOME_EMAIL_SUBJECT,
       replyTo: config.smtp.user_name,
       text: emailSenderMessages.CONFIRM_EMAIL_MESSAGE,
@@ -253,7 +253,7 @@ const forgetPassword = async (payload: { email: string }) => {
 
     const notifyMsg = {
       to: [email],
-      from: `"FixItNow" <${config.smtp.user_name}>`,
+      from: `"NearFix" <${config.smtp.user_name}>`,
       subject: emailSenderMessages.FORGET_PASSWORD_SUBJECT,
       replyTo: config.smtp.user_name,
       text: emailSenderMessages.FORGET_PASSWORD_MESSAGE,
@@ -283,7 +283,7 @@ const updatePassword = async (payload: { email: string }) => {
 
     const notifyMsg = {
       to: [email],
-      from: `"FixItNow" <${config.smtp.user_name}>`,
+      from: `"NearFix" <${config.smtp.user_name}>`,
       subject: emailSenderMessages.PASSWORD_RESET_SUCCESS_SUBJECT,
       replyTo: config.smtp.user_name,
       text: emailSenderMessages.PASSWORD_RESET_SUCCESS_MESSAGE,
@@ -313,7 +313,7 @@ const resetPassword = async (payload: { email: string }) => {
 
     const notifyMsg = {
       to: [email],
-      from: `"FixItNow" <${config.smtp.user_name}>`,
+      from: `"NearFix" <${config.smtp.user_name}>`,
       subject: emailSenderMessages.PASSWORD_RESET_SUCCESS_SUBJECT,
       replyTo: config.smtp.user_name,
       text: emailSenderMessages.PASSWORD_RESET_SUCCESS_MESSAGE,

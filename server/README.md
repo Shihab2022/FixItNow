@@ -90,7 +90,7 @@ here technicianId is the technician user id not technician table id
 ```
 
 {
-"transactionId":"Fix-It-Now-2026-6-3-15-3"
+"transactionId":"NearFix-2026-6-3-15-3"
 }
 
 ```

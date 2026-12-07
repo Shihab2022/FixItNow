@@ -1,6 +1,6 @@
-# FixItNow — API Documentation
+# NearFix — API Documentation
 
-Complete REST API reference for the **FixItNow** home-service marketplace (customers book technicians for repair/maintenance services).
+Complete REST API reference for the **NearFix** home-service marketplace (customers book technicians for repair/maintenance services).
 
 - **Base URL (local):** `http://localhost:5000/api`
 - **Base URL (production):** `https://fixitnow-one.vercel.app/api`
@@ -308,7 +308,7 @@ Response:
 
 ```json
 {
-  "transactionId": "Fix-It-Now-1756905600000-483920",
+  "transactionId": "NearFix-1756905600000-483920",
   "val_id": "2609031355AbCdEf",
   "amount": "2500.00",
   "status": "VALID"
@@ -441,7 +441,7 @@ All emails are rendered from EJS templates in `server/src/templates/` and dispat
 | `SMTP_HOST` | `smtp.gmail.com` | SMTP server (**must match your credentials**) |
 | `SMTP_PORT` | `587` | 587 = STARTTLS, 465 = implicit TLS |
 | `SMTP_USERNAME` / `SMTP_PASSWORD` | Gmail app password | SMTP auth |
-| `EMAIL_FROM` | `FixItNow <you@gmail.com>` | From header for queued emails |
+| `EMAIL_FROM` | `NearFix <you@gmail.com>` | From header for queued emails |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@fixitnow.com` / `admin@123` | Seed super admin |
 | `STORE_ID` / `STORE_PASS` | SSLCommerz sandbox | Payment gateway |
 | `SSL_PAYMENT_API` / `SSL_VALIDATION_API` | sandbox URLs | Payment gateway |

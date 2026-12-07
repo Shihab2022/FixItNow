@@ -137,7 +137,7 @@ async function sendDirect(jobData: EmailJobData): Promise<void> {
     const html = await EmailRenderer.render(templateName, templateData);
 
     await transporter.sendMail({
-        from: config.smtp.email_from || `"FixItNow" <${config.smtp.user_name}>`,
+        from: config.smtp.email_from || `"NearFix" <${config.smtp.user_name}>`,
         to,
         subject,
         html,
@@ -151,7 +151,7 @@ async function sendEmailWithTemplate(
     const html = await EmailRenderer.render(jobData.templateName, jobData.templateData);
 
     await transporter.sendMail({
-        from: config.smtp.email_from || `"FixItNow" <${config.smtp.user_name}>`,
+        from: config.smtp.email_from || `"NearFix" <${config.smtp.user_name}>`,
         to: jobData.to,
         subject: jobData.subject,
         html,

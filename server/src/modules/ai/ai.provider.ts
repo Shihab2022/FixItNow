@@ -41,13 +41,13 @@ const buildPrompt = (
           .join("\n")
       : "- No predefined categories available; suggest the closest standard home-service category name.";
 
-  return `You are FixItNow's expert home-repair and appliance diagnostic assistant serving customers in Bangladesh (currency: BDT / Bangladeshi Taka ৳).
+  return `You are NearFix's expert home-repair and appliance diagnostic assistant serving customers in Bangladesh (currency: BDT / Bangladeshi Taka ৳).
 
 Analyze the uploaded photo(s) and/or customer description carefully to diagnose the home repair issue.
 Customer description: ${description?.trim() ? `"${description.trim()}"` : "None provided (rely on the image(s))."}
 Customer area/city: ${location?.trim() || "Bangladesh (general urban rates, e.g. Dhaka/Chattogram)"}
 
-Available FixItNow service categories in the database:
+Available NearFix service categories in the database:
 ${categoryList}
 
 Return ONLY a valid JSON object (no markdown fences, no extra prose) matching this exact structure:

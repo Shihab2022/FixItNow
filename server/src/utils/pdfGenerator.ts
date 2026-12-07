@@ -37,7 +37,7 @@ const escapeValue = (value: any): string => String(value ?? '');
  * (generatePdfBuffer) below draws directly with pdfkit for reliability.
  */
 export const buildInvoiceHtml = (data: PdfInvoiceData): string => {
-    const title = escapeValue(data.title || 'FixItNow Invoice');
+    const title = escapeValue(data.title || 'NearFix Invoice');
     const subtitle = escapeValue(data.subtitle || '');
 
     const lines = (data.lines || []).map(
@@ -117,7 +117,7 @@ export const buildInvoiceHtml = (data: PdfInvoiceData): string => {
         '</style>\n</head>\n<body>\n' +
         '<div class="invoice-box">\n' +
         '  <div class="invoice-header">\n' +
-        '    <span class="invoice-brand">FixIt<span>Now</span></span>\n' +
+        '    <span class="invoice-brand">Near<span>Fix</span></span>\n' +
         '    <span style="font-size:12px; opacity:0.85;">' + subtitle + '</span>\n' +
         '  </div>\n' +
         '  <div class="invoice-body">\n' +
@@ -128,8 +128,8 @@ export const buildInvoiceHtml = (data: PdfInvoiceData): string => {
         '    ' + footerNote + '\n' +
         '  </div>\n' +
         '  <div class="invoice-footer">\n' +
-        '    &copy; ' + new Date().getFullYear() + ' FixItNow. Generated on ' + EmailRenderer.formatDate(new Date()) + '.\n' +
-        '    For support, reach out to support@fixitnow.com.\n' +
+        '    &copy; ' + new Date().getFullYear() + ' NearFix. Generated on ' + EmailRenderer.formatDate(new Date()) + '.\n' +
+        '    For support, reach out to support@nearfix.com.\n' +
         '  </div>\n' +
         '</div>\n' +
         '</body>\n</html>'
@@ -171,11 +171,11 @@ export const generatePdfBuffer = async (
                 .fillColor('#ffffff')
                 .fontSize(22)
                 .font('Helvetica-Bold')
-                .text('FixIt', 32, 30);
+                .text('Near', 32, 30);
 
             doc
                 .fillColor('#60a5fa')
-                .text('Now', 32 + doc.widthOfString('FixIt'), 30);
+                .text('Fix', 32 + doc.widthOfString('Near'), 30);
 
             const subtitle = data.subtitle || '';
             if (subtitle) {
@@ -189,7 +189,7 @@ export const generatePdfBuffer = async (
             }
 
             // ---- Title ----
-            const title = data.title || 'FixItNow Invoice';
+            const title = data.title || 'NearFix Invoice';
             doc
                 .fillColor('#1e3a8a')
                 .fontSize(20)
@@ -314,7 +314,7 @@ export const generatePdfBuffer = async (
                 .fontSize(10)
                 .font('Helvetica')
                 .text(
-                    `&copy; ${new Date().getFullYear()} FixItNow. Generated on ${EmailRenderer.formatDate(new Date())}.`,
+                    `&copy; ${new Date().getFullYear()} NearFix. Generated on ${EmailRenderer.formatDate(new Date())}.`,
                     32,
                     footerY,
                     { align: 'center' }
@@ -379,7 +379,7 @@ export const buildBookingInvoice = (payload: {
     totalAmount: payload.totalPrice,
     footerNote: payload.notes
         ? `Notes: ${payload.notes}`
-        : 'Thank you for choosing FixItNow!',
+        : 'Thank you for choosing NearFix!',
 });
 
 /** Builds a payment receipt invoice (used for payment-success emails) */
