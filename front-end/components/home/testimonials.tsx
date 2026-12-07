@@ -22,7 +22,7 @@ const TESTIMONIALS: Testimonial[] = [
       "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop",
     rating: 5,
     comment:
-      "Transparent pricing and excellent cleaning service. Will definitely be booking through FixItNow again.",
+      "Transparent pricing and excellent cleaning service. Will definitely be booking through NearFix again.",
     serviceUsed: "Deep Cleaning",
   },
 ];

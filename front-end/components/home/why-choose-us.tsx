@@ -61,7 +61,7 @@ export function WhyChooseUs() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto">
           <h2 className="font-bold text-3xl tracking-tight text-slate-900 dark:text-white sm:text-4xl">
-            Why Choose FixItNow
+            Why Choose NearFix
           </h2>
           <p className="mt-3 text-slate-600 dark:text-slate-400">
             We set the standard for quality, security, and convenience in home

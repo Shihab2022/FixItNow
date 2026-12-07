@@ -53,7 +53,7 @@ export const handleDownloadReceipt = (item: any) => {
                 <img src="/logo.png" alt="Logo" class="logo-img" onerror="this.style.display='none'" />
                
                  <span class="brand-name1">
-            FixIt<span class="brand-name2">Now</span>
+            Near<span class="brand-name2">Fix</span>
           </span>
               </div>
               <div>
@@ -121,8 +121,8 @@ export const handleDownloadReceipt = (item: any) => {
             </div>
 
             <div class="footer">
-              <p style="margin: 0 0 4px 0; font-weight: 600; color: #64748b;">Thank you for choosing FixItNow!</p>
-              <p style="margin: 0;">For inquiries regarding this invoice, please reach out to support@fixitnow.com</p>
+              <p style="margin: 0 0 4px 0; font-weight: 600; color: #64748b;">Thank you for choosing NearFix!</p>
+              <p style="margin: 0;">For inquiries regarding this invoice, please reach out to support@nearfix.com</p>
             </div>
           </div>
           <script>

@@ -1,8 +1,8 @@
 {
   "info": {
     "_postman_id": "b7e1a2c3-4d5e-6f70-8a9b-0c1d2e3f4a5b",
-    "name": "FixItNow API",
-    "description": "Complete API collection for the FixItNow home-service marketplace.\n\n**Setup:**\n1. Set the `base-url` collection variable (default `http://localhost:5000/api`).\n2. Run **Auth → Login** — the access token is saved automatically into `accessToken`.\n3. All protected requests use Bearer `{{accessToken}}` (cookies also work).\n\nDocs: see `server/api.md`.",
+    "name": "NearFix API",
+    "description": "Complete API collection for the NearFix home-service marketplace.\n\n**Setup:**\n1. Set the `base-url` collection variable (default `http://localhost:5000/api`).\n2. Run **Auth → Login** — the access token is saved automatically into `accessToken`.\n3. All protected requests use Bearer `{{accessToken}}` (cookies also work).\n\nDocs: see `server/api.md`.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {

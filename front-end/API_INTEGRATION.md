@@ -1,6 +1,6 @@
-# FixItNow API Documentation
+# NearFix API Documentation
 
-Welcome to the API documentation for **FixItNow**. This API handles authentication, service discovery, technician management, booking processing, payments, user reviews, and administrative operations.
+Welcome to the API documentation for **NearFix**. This API handles authentication, service discovery, technician management, booking processing, payments, user reviews, and administrative operations.
 
 **Base URL:** `https://fixitnow-one.vercel.app/api/` (configurable via `{{base-url}}`)
 

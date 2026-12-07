@@ -28,7 +28,7 @@ export function DashboardHeader({ user }: { user?: User }) {
             <ShieldCheck className="h-5 w-5" />
           </div>
           <span>
-            FixIt<span className="text-blue-600 dark:text-blue-400">Now</span>
+            Near<span className="text-blue-600 dark:text-blue-400">Fix</span>
           </span>
         </Link>
 

@@ -61,7 +61,7 @@ export function MapFeature() {
             Everything Happens on the Map
           </h2>
           <p className="mt-3 text-slate-600 dark:text-slate-400">
-            FixItNow&apos;s interactive map connects customers and technicians
+            NearFix&apos;s interactive map connects customers and technicians
             in real time — search your area, filter by category, and get help
             fast.
           </p>
@@ -77,7 +77,7 @@ export function MapFeature() {
           <div className="flex flex-col rounded-3xl border border-slate-100 bg-slate-50 p-7 dark:border-slate-800 dark:bg-slate-900/80 sm:p-8 lg:col-span-2">
             <h3 className="font-bold text-xl text-slate-900 dark:text-white">See it in action</h3>
             <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-              A live preview of the FixItNow map — drag it around, then jump
+              A live preview of the NearFix map — drag it around, then jump
               into the real thing.
             </p>
 

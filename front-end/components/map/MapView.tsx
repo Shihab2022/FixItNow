@@ -117,10 +117,10 @@ interface NearbyMapUser {
 const DEFAULT_CENTER = { latitude: 23.8103, longitude: 90.4125, zoom: 12 };
 
 /** Base-map styles the user can switch between (vector + raster). */
-const STYLE_STORAGE_KEY = "fixitnow:map-style";
+const STYLE_STORAGE_KEY = "nearfix:map-style";
 
 /** localStorage flag so the "how the map works" guide only shows once. */
-const GUIDE_STORAGE_KEY = "fixitnow:map-guide-seen";
+const GUIDE_STORAGE_KEY = "nearfix:map-guide-seen";
 
 const RASTER_STREETS: StyleSpecification = {
   version: 8,

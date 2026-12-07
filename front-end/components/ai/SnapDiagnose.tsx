@@ -307,7 +307,7 @@ export default function SnapDiagnose({
             <p className="text-sm text-slate-600 dark:text-slate-300 max-w-2xl">
               Upload 1–3 photos (or describe the problem) to get instant root-cause
               analysis, safety warnings, estimated repair cost in BDT, matching
-              FixItNow services, and one-click Job Request creation.
+              NearFix services, and one-click Job Request creation.
             </p>
           </div>
           {aiStatus && (
@@ -616,7 +616,7 @@ export default function SnapDiagnose({
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <h4 className="text-base font-bold text-slate-900 dark:text-white">
-                Matching FixItNow Services ({result.matchingServices.length})
+                Matching NearFix Services ({result.matchingServices.length})
               </h4>
               <Link
                 href={

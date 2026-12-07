@@ -150,7 +150,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ role }) => {
       </div>
 
       <div className="px-3 py-2 border-t border-slate-800 text-xs text-slate-500">
-        © 2026 FixItNow Inc.
+        © 2026 NearFix Inc.
       </div>
     </aside>
   );

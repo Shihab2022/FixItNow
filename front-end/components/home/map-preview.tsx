@@ -52,7 +52,7 @@ function buildRadiusCircle(latitude: number, longitude: number, radiusKm: number
 }
 
 /**
- * Marketing preview of the FixItNow map: same MapLibre stack as the real map,
+ * Marketing preview of the NearFix map: same MapLibre stack as the real map,
  * with sample on-duty technicians (blue), open tasks (amber), a pulsing
  * "you are here" dot and a dashed search-radius ring. Scroll-zoom is disabled
  * so the page keeps scrolling naturally.

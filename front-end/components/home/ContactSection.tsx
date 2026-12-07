@@ -88,10 +88,10 @@ export default function ContactSection() {
                 Reach our response team anytime.
               </p>
               <a
-                href="mailto:support@fixitnow.com"
+                href="mailto:support@nearfix.com"
                 className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline block"
               >
-                support@fixitnow.com
+                support@nearfix.com
               </a>
             </div>
 
@@ -106,10 +106,10 @@ export default function ContactSection() {
                 Mon-Fri from 8:00 AM to 8:00 PM EST.
               </p>
               <a
-                href="tel:+18005553494"
+                href="tel:+18005556327"
                 className="text-xs font-bold text-teal-600 dark:text-teal-400 hover:underline block"
               >
-                +1 (800) 555-FIXIT
+                +1 (800) 555-NEAR
               </a>
             </div>
 

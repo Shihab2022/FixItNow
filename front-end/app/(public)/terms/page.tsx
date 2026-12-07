@@ -4,7 +4,7 @@ import { FiArrowLeft } from "react-icons/fi";
 const sections = [
   {
     title: "1. Acceptance of Terms",
-    body: "By accessing or using FixItNow you agree to be bound by these Terms of Service. If you do not agree with any part of these terms, please do not use the platform.",
+    body: "By accessing or using NearFix you agree to be bound by these Terms of Service. If you do not agree with any part of these terms, please do not use the platform.",
   },
   {
     title: "2. Bookings & Cancellations",
@@ -24,7 +24,7 @@ const sections = [
   },
   {
     title: "6. Contact",
-    body: "For any questions about these terms, contact us at support@fixitnow.com or visit the Help & Support page.",
+    body: "For any questions about these terms, contact us at support@nearfix.com or visit the Help & Support page.",
   },
 ];
 

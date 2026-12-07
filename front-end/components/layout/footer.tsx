@@ -21,7 +21,7 @@ export function Footer() {
                 <ShieldCheck className="h-5 w-5" />
               </div>
               <span>
-                FixIt<span className="text-blue-600 dark:text-blue-400">Now</span>
+                Near<span className="text-blue-600 dark:text-blue-400">Fix</span>
               </span>
             </Link>
             <p className="mt-4 max-w-sm text-sm text-slate-600 dark:text-slate-400">
@@ -182,7 +182,7 @@ export function Footer() {
         </div>
 
         <div className="mt-12 border-t border-slate-200 pt-8 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
-          © {new Date().getFullYear()} FixItNow Inc. All rights reserved.
+          © {new Date().getFullYear()} NearFix Inc. All rights reserved.
         </div>
       </div>
     </footer>

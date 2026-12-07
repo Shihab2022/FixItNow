@@ -7,7 +7,7 @@ import { ThemeProvider } from "@/components/theme/ThemeProvider";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "FixItNow | Book Trusted Home Service Professionals",
+  title: "NearFix | Book Trusted Home Service Professionals",
   description:
     "Book top-rated local electricians, plumbers, cleaners, and mechanics in minutes.",
 };
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 const themeInitScript = `
 (function() {
   try {
-    var saved = localStorage.getItem('fixitnow-theme');
+    var saved = localStorage.getItem('nearfix-theme');
     var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     var isDark = saved === 'dark' || (!saved && prefersDark);
     document.documentElement.classList.toggle('dark', isDark);

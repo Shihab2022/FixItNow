@@ -33,7 +33,7 @@ const highlights = [
   },
   {
     icon: FiCheckCircle,
-    title: "FixIt Happiness Guarantee",
+    title: "NearFix Happiness Guarantee",
     description:
       "If the job isn’t completed to standard, we make it right—100% money-back coverage on eligible bookings.",
   },
@@ -55,7 +55,7 @@ export default function AboutSection() {
             className="space-y-6"
           >
             <span className="px-3.5 py-1.5 bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 rounded-full text-xs font-bold uppercase tracking-wider">
-              About FixIt Platform
+              About NearFix Platform
             </span>
 
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight tracking-tight text-slate-900 dark:text-white">
@@ -66,7 +66,7 @@ export default function AboutSection() {
             </h2>
 
             <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base leading-relaxed">
-              FixIt was built to solve the hassle of finding reliable home
+              NearFix was built to solve the hassle of finding reliable home
               repair professionals. We connect homeowners directly with top-tier
               plumbers, electricians, and technicians—offering transparent
               pricing, instant scheduling, and total peace of mind.

@@ -20,11 +20,11 @@ const sections = [
   },
   {
     title: "Data Retention",
-    body: "Booking, payment and review records are retained for accounting and dispute-resolution purposes. You may request account deletion by contacting support@fixitnow.com.",
+    body: "Booking, payment and review records are retained for accounting and dispute-resolution purposes. You may request account deletion by contacting support@nearfix.com.",
   },
   {
     title: "Contact",
-    body: "For privacy questions or data requests, email support@fixitnow.com or reach us through the Help & Support page.",
+    body: "For privacy questions or data requests, email support@nearfix.com or reach us through the Help & Support page.",
   },
 ];
 

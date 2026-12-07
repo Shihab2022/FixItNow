@@ -6,7 +6,7 @@ const highlights = [
     icon: FiTool,
     title: "Verified Technicians",
     description:
-      "Every professional on FixItNow is reviewed and rated by real customers, so you always know who is showing up at your door.",
+      "Every professional on NearFix is reviewed and rated by real customers, so you always know who is showing up at your door.",
   },
   {
     icon: FiShield,
@@ -38,10 +38,10 @@ export default function AboutPage() {
         <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm sm:p-12">
           <div className="mb-10 text-center">
             <h1 className="text-3xl font-extrabold text-slate-900">
-              About FixItNow
+              About NearFix
             </h1>
             <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-500">
-              FixItNow is a home-service marketplace that connects customers
+              NearFix is a home-service marketplace that connects customers
               with trusted local technicians. From electrical work to
               plumbing, cleaning and AC repair — book a verified professional
               in minutes, pay securely online, and track everything from your

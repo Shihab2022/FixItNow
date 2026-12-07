@@ -95,13 +95,13 @@ export const RegisterForm: React.FC = () => {
             href="/"
             className="inline-block text-3xl font-black tracking-tight text-slate-900 hover:opacity-90 transition-opacity"
           >
-            FixIt<span className="text-blue-600">Now</span>
+            Near<span className="text-blue-600">Fix</span>
           </Link>
           <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
             Create your account
           </h2>
           <p className="text-xs text-slate-500 font-medium">
-            Join FixItNow as a customer or service provider
+            Join NearFix as a customer or service provider
           </p>
         </div>
 

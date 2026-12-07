@@ -1,4 +1,4 @@
-export const DIAGNOSIS_DRAFT_KEY = "fixitnow_ai_job_draft";
+export const DIAGNOSIS_DRAFT_KEY = "nearfix_ai_job_draft";
 
 export interface DiagnosisJobDraft {
   title: string;

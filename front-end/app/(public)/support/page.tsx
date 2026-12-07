@@ -8,7 +8,7 @@ import {
   FiMessageSquare,
 } from "react-icons/fi";
 
-const SUPPORT_EMAIL = "support@fixitnow.com";
+const SUPPORT_EMAIL = "support@nearfix.com";
 const SUPPORT_PHONE = "+880 1700-000000";
 
 export default function SupportPage() {

@@ -18,8 +18,8 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
-const STORAGE_KEY = "fixitnow-theme";
-const THEME_EVENT = "fixitnow-theme-change";
+const STORAGE_KEY = "nearfix-theme";
+const THEME_EVENT = "nearfix-theme-change";
 
 function getSystemTheme(): Theme {
   if (typeof window === "undefined") return "light";

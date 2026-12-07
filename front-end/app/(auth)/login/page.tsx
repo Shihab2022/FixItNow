@@ -81,7 +81,7 @@ export default function LoginPage() {
             href="/"
             className="inline-block text-3xl font-black tracking-tight text-slate-900 hover:opacity-90 transition-opacity"
           >
-            FixIt<span className="text-blue-600">Now</span>
+            Near<span className="text-blue-600">Fix</span>
           </Link>
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
             Welcome back

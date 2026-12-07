@@ -12,7 +12,7 @@ export function TechnicianCTA() {
             </h2>
             <p className="mt-4 text-base text-slate-600 dark:text-slate-300">
               Join thousands of skilled technicians growing their business with
-              FixItNow.
+              NearFix.
             </p>
             <ul className="mt-6 space-y-3 text-sm text-slate-700 dark:text-slate-300">
               <li className="flex items-center gap-2">
