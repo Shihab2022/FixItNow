@@ -45,12 +45,12 @@ export function HeroSection() {
                 >
                   <Camera className="h-4 w-4 shrink-0" /> Snap &amp; Diagnose (AI)
                 </Link>
-                <a
+                <Link
                   href="/#technician"
                   className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 sm:col-span-2 xl:col-span-1"
                 >
                   Become a Technician
-                </a>
+                </Link>
               </div>
 
               {/* Feature Chips */}

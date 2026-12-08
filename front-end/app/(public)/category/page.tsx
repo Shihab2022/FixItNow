@@ -98,9 +98,8 @@ export default function AllCategoriesPage() {
               .map((cat, index) => {
                 const IconComponent = cat.icon;
                                 return (
-                  <Link href={`/category/${cat.id}`} className="block">
+                  <Link href={`/category/${cat.id}`} key={cat.id || index} className="block">
                     <motion.div
-                      key={cat.id || index}
                       initial={{ opacity: 0, y: 15 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.3, delay: index * 0.03 }}
