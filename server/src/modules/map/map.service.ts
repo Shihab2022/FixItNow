@@ -24,6 +24,8 @@ interface NearQuery {
   radiusKm?: number;
   categoryId?: string;
   q?: string;
+  /** When false, returns technicians regardless of whether they have a slot active at this exact minute (used for future-date searches). */
+  onlyAvailableNow?: boolean;
 }
 
 const clampRadius = (radius: unknown) => {
@@ -127,8 +129,9 @@ const listNearbyTechnicians = async (query: NearQuery) => {
     },
   });
 
+  const onlyAvailableNow = query.onlyAvailableNow !== false;
   const mapped = technicians
-    .filter((t) => isAvailableNow(t.availability))
+    .filter((t) => (onlyAvailableNow ? isAvailableNow(t.availability) : true))
     .map((t) => {
       const u = t.user;
       const lat = u.latitude as number;

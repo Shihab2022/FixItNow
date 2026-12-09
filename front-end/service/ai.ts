@@ -75,6 +75,125 @@ export const getAiStatus = async () => {
   }
 };
 
+export interface CopilotSlot {
+  start: string;
+  end: string;
+  label: string;
+}
+
+export interface CopilotServiceCard {
+  id: string;
+  title: string;
+  description: string;
+  price: number;
+  location: string;
+  imageUrl?: string | null;
+  category: { id: string; name: string } | null;
+  technician: {
+    id: string;
+    name: string;
+    address: string | null;
+    experience: number;
+    completedJobs: number;
+    hourlyRate: number | null;
+    isAvailable: boolean;
+  };
+  freeSlots: CopilotSlot[];
+  matchingSlots: CopilotSlot[];
+  bookingUrl: string;
+  technicianUrl: string;
+}
+
+export interface CopilotTechnicianCard {
+  id: string;
+  name: string;
+  bio: string | null;
+  address: string | null;
+  imageUrl: string | null;
+  experience: number;
+  completedJobs: number;
+  hourlyRate: number | null;
+  rating: number;
+  distanceKm: number | null;
+  categories: Array<{ id: string; name: string }>;
+  freeSlots: CopilotSlot[];
+  matchingSlots: CopilotSlot[];
+  profileUrl: string;
+}
+
+export interface CopilotSourceRef {
+  id: string;
+  title: string;
+  sourceLabel: string;
+  sourceRoute: string;
+}
+
+export interface CopilotChatResponse {
+  reply: string;
+  services: CopilotServiceCard[];
+  technicians: CopilotTechnicianCard[];
+  sources: CopilotSourceRef[];
+  toolsUsed: string[];
+  providerUsed: string;
+}
+
+export interface CopilotChatPayload {
+  message: string;
+  history?: Array<{ role: "user" | "assistant"; content: string }>;
+  currentRoute?: string;
+  userLocation?: {
+    latitude?: number;
+    longitude?: number;
+    address?: string;
+  };
+}
+
+export const chatWithCopilot = async (payload: CopilotChatPayload) => {
+  const baseUrl = getApiBaseUrl();
+  try {
+    const response = await fetch(`${baseUrl}ai/chat`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+      credentials: "include",
+    });
+
+    const resData = await response.json().catch(() => null);
+
+    if (!response.ok) {
+      return {
+        success: false,
+        status: response.status,
+        data: resData,
+        message:
+          resData?.message ||
+          `Server returned HTTP ${response.status} while contacting Copilot.`,
+      };
+    }
+
+    return {
+      success: resData?.success !== false,
+      status: response.status,
+      data: resData as {
+        success: boolean;
+        message: string;
+        data: CopilotChatResponse;
+      },
+      message: resData?.message,
+    };
+  } catch (err: any) {
+    return {
+      success: false,
+      status: 500,
+      message:
+        err?.message ||
+        `Unable to connect to backend at ${baseUrl}. Make sure the server is running.`,
+    };
+  }
+};
+
 export const diagnoseProblem = async (formData: FormData) => {
   const baseUrl = getApiBaseUrl();
   try {

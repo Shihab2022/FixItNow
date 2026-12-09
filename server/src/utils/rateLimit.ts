@@ -20,3 +20,14 @@ export const aiLimiter = rateLimit({
         message: "Too many AI diagnosis requests from this IP, please try again in a few minutes.",
     },
 });
+
+export const aiChatLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 60,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        success: false,
+        message: "Too many Copilot messages from this IP, please try again in a few minutes.",
+    },
+});

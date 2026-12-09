@@ -2,7 +2,11 @@ import { Request, Response } from "express";
 import httpStatus from "http-status";
 import catchAsync from "../../helpars/catchAsync";
 import sendResponse from "../../helpars/sendResponse";
+import ApiError from "../../helpars/ApiError";
+import config from "../../config";
+import { verifyJwtToken } from "../../helpars/jwtHelpers";
 import { AiService } from "./ai.service";
+import { CopilotChatRequestSchema } from "./ai.types";
 import { upload } from "../uploads/multer";
 
 /** Multer middleware accepting up to 3 problem photos under field name `images` */
@@ -47,7 +51,41 @@ const diagnoseIssue = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const extractOptionalUserId = (req: Request): string | undefined => {
+  try {
+    const cookieToken = req.cookies?.accessToken;
+    const authHeader = req.headers.authorization;
+    const token =
+      cookieToken ||
+      (authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : undefined);
+    if (!token) return undefined;
+    const verified = verifyJwtToken(token, config.jwt_access_secret);
+    return typeof verified?.id === "string" ? verified.id : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+const chatWithCopilot = catchAsync(async (req: Request, res: Response) => {
+  const parsed = CopilotChatRequestSchema.safeParse(req.body);
+  if (!parsed.success) {
+    const firstIssue = parsed.error.issues[0]?.message || "Invalid chat payload";
+    throw new ApiError(httpStatus.BAD_REQUEST, firstIssue);
+  }
+
+  const userId = extractOptionalUserId(req);
+  const result = await AiService.chatWithCopilot(parsed.data, userId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Copilot response generated successfully",
+    data: result,
+  });
+});
+
 export const AiController = {
   getStatus,
   diagnoseIssue,
+  chatWithCopilot,
 };

@@ -43,3 +43,23 @@ export interface CategorySummary {
   name: string;
   description: string | null;
 }
+
+export const CopilotChatMessageSchema = z.object({
+  role: z.enum(["user", "assistant"]),
+  content: z.string().min(1).max(4000),
+});
+
+export const CopilotChatRequestSchema = z.object({
+  message: z.string().trim().min(1, "Please enter a message.").max(1500),
+  history: z.array(CopilotChatMessageSchema).max(20).optional().default([]),
+  currentRoute: z.string().max(120).optional(),
+  userLocation: z
+    .object({
+      latitude: z.number().min(-90).max(90).optional(),
+      longitude: z.number().min(-180).max(180).optional(),
+      address: z.string().max(250).optional(),
+    })
+    .optional(),
+});
+
+export type CopilotChatRequest = z.infer<typeof CopilotChatRequestSchema>;

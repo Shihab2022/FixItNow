@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
+import BookingCopilotWidget from "@/components/ai/BookingCopilotWidget";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -38,6 +39,7 @@ export default function RootLayout({
         <ThemeProvider>
           <Toaster position="top-right" reverseOrder={false} />
           <main>{children}</main>
+          <BookingCopilotWidget />
         </ThemeProvider>
       </body>
     </html>

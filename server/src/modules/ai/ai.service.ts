@@ -1,11 +1,13 @@
 import { prisma } from "../../lib/prisma";
 import ApiError from "../../helpars/ApiError";
 import httpStatus from "http-status";
-import { DiagnoseInput } from "./ai.types";
+import { DiagnoseInput, CopilotChatRequest } from "./ai.types";
 import {
   isGeminiConfigured,
   runGeminiDiagnosis,
 } from "./ai.provider";
+import { runGeminiCopilotChat } from "./copilot.provider";
+import { CopilotExecutionContext } from "./copilot.tools";
 import config from "../../config";
 
 const getStatus = () => {
@@ -162,7 +164,59 @@ const diagnoseIssue = async (input: DiagnoseInput) => {
   };
 };
 
+const chatWithCopilot = async (
+  input: CopilotChatRequest,
+  userId?: string,
+) => {
+  let userLocation = input.userLocation;
+
+  // Enrich location from logged-in user's saved profile when client hasn't shared GPS
+  if (
+    userId &&
+    (!userLocation ||
+      (userLocation.latitude === undefined &&
+        userLocation.longitude === undefined))
+  ) {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { latitude: true, longitude: true, address: true },
+    });
+    if (user && (user.latitude !== null || user.address)) {
+      userLocation = {
+        latitude: user.latitude ?? undefined,
+        longitude: user.longitude ?? undefined,
+        address: userLocation?.address || user.address || undefined,
+      };
+    }
+  }
+
+  const ctx: CopilotExecutionContext = {
+    userLocation,
+    collectedServices: new Map(),
+    collectedTechnicians: new Map(),
+    collectedSources: new Map(),
+    toolsUsed: [],
+  };
+
+  const { reply, providerUsed } = await runGeminiCopilotChat({
+    message: input.message,
+    history: input.history || [],
+    currentRoute: input.currentRoute,
+    ctx,
+  });
+
+  return {
+    reply,
+    services: Array.from(ctx.collectedServices.values()),
+    technicians: Array.from(ctx.collectedTechnicians.values()),
+    sources: Array.from(ctx.collectedSources.values()),
+    toolsUsed: Array.from(new Set(ctx.toolsUsed)),
+    providerUsed,
+  };
+};
+
 export const AiService = {
   getStatus,
   diagnoseIssue,
+  chatWithCopilot,
 };

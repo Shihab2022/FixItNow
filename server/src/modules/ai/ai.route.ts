@@ -1,6 +1,6 @@
 import express from "express";
 import { AiController, uploadDiagnosisImages } from "./ai.controller";
-import { aiLimiter } from "../../utils/rateLimit";
+import { aiChatLimiter, aiLimiter } from "../../utils/rateLimit";
 
 const router = express.Router();
 
@@ -11,5 +11,6 @@ router.post(
   uploadDiagnosisImages,
   AiController.diagnoseIssue,
 );
+router.post("/chat", aiChatLimiter, AiController.chatWithCopilot);
 
 export const AiRouter = router;
