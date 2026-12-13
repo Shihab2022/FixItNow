@@ -3,31 +3,19 @@ import React from "react";
 const Background = () => {
   return (
     <>
+      {/* Subtle architectural grid */}
       <div className="pointer-events-none absolute inset-0 z-0">
-        <div className="absolute top-0 right-0 left-0 h-px" />
-        <div className="absolute -top-50 left-1/2 h-100 w-200 -translate-x-1/2 rounded-full blur-[120px]" />
-        <div className="absolute bottom-12 left-10 h-72 w-72 rounded-full blur-[80px]" />
-        <div className="absolute right-10 bottom-20 h-80 w-80 rounded-full" />
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#1f29370b_1px,transparent_1px),linear-gradient(to_bottom,#1f29370b_1px,transparent_1px)] bg-size-[4rem_4rem] dark:bg-[linear-gradient(to_right,#ffffff08_1px,transparent_1px),linear-gradient(to_bottom,#ffffff08_1px,transparent_1px)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(15,23,42,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,23,42,0.035)_1px,transparent_1px)] bg-size-[4.5rem_4.5rem] mask-[radial-gradient(ellipse_90%_70%_at_50%_0%,#000_60%,transparent_100%)] dark:bg-[linear-gradient(to_right,rgba(148,163,184,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.05)_1px,transparent_1px)]" />
       </div>
+
+      {/* Ambient radial lighting for light & dark mode */}
       <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-        <div className="bg-linear-to-tr absolute -top-32 left-1/2 h-87.5 w-150 -translate-x-1/2 rounded-full from-teal-300/15 via-sky-300/20 to-indigo-300/15 blur-[130px] sm:w-225 dark:from-teal-500/10 dark:via-sky-500/15 dark:to-indigo-500/10" />
+        <div className="absolute -top-40 left-1/2 h-[34rem] w-[62rem] -translate-x-1/2 rounded-full bg-linear-to-tr from-cyan-400/20 via-blue-500/20 to-indigo-400/15 blur-[130px] dark:from-cyan-500/15 dark:via-blue-600/20 dark:to-indigo-600/15" />
 
-        <div className="absolute top-[2%] -left-24 h-100 w-100 rounded-full bg-teal-500/30 blur-[130px] dark:bg-teal-500/15" />
-
-        <div className="absolute top-[12%] -right-24 h-105 w-105 rounded-full bg-sky-500/30 blur-[140px] dark:bg-sky-500/15" />
-
-        <div className="absolute top-[25%] -left-24 h-100 w-100 rounded-full bg-cyan-500/30 blur-[130px] dark:bg-cyan-500/15" />
-
-        <div className="absolute top-[38%] -right-24 h-112.5 w-112.5 rounded-full bg-blue-500/30 blur-[140px] dark:bg-blue-500/15" />
-
-        <div className="absolute top-[50%] -left-24 h-100 w-100 rounded-full bg-teal-500/30 blur-[130px] dark:bg-teal-500/15" />
-
-        <div className="absolute top-[63%] -right-24 h-105 w-105 rounded-full bg-sky-500/30 blur-[140px] dark:bg-sky-500/15" />
-
-        <div className="absolute top-[76%] -left-24 h-100 w-100 rounded-full bg-cyan-500/30 blur-[130px] dark:bg-cyan-500/15" />
-
-        <div className="absolute top-[88%] -right-24 h-100 w-100 rounded-full bg-teal-500/30 blur-[130px] dark:bg-teal-500/15" />
+        <div className="absolute top-[14%] -left-32 h-96 w-96 rounded-full bg-teal-400/20 blur-[130px] dark:bg-teal-500/12" />
+        <div className="absolute top-[28%] -right-32 h-[28rem] w-[28rem] rounded-full bg-blue-400/20 blur-[140px] dark:bg-blue-600/15" />
+        <div className="absolute top-[52%] -left-28 h-96 w-96 rounded-full bg-sky-400/20 blur-[130px] dark:bg-cyan-500/10" />
+        <div className="absolute top-[74%] -right-28 h-96 w-96 rounded-full bg-indigo-400/15 blur-[140px] dark:bg-indigo-600/12" />
       </div>
     </>
   );

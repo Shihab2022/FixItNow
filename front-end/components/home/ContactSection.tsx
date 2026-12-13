@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import React, { useState } from "react";
@@ -5,12 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import {
-  FiMail,
-  FiPhone,
-  FiSend,
-  FiCheckCircle,
-} from "react-icons/fi";
+import { FiMail, FiPhone, FiSend, FiCheckCircle } from "react-icons/fi";
 import { showToast } from "@/components/toast/toast";
 import { toastTypes } from "@/app/constant";
 import { sendMessage } from "@/service/contact";
@@ -36,7 +32,7 @@ export default function ContactSection() {
     resolver: zodResolver(contactSchema),
   });
 
-    const onSubmit = async (data: ContactFormData) => {
+  const onSubmit = async (data: ContactFormData) => {
     try {
       const res = await sendMessage(data);
       if (res?.data?.success || res?.success) {
@@ -46,42 +42,42 @@ export default function ContactSection() {
       } else {
         showToast(
           toastTypes.FAILED,
-          res?.message || "Failed to send your message. Please try again."
+          res?.message || "Failed to send your message. Please try again.",
         );
       }
     } catch (err: any) {
       showToast(
         toastTypes.FAILED,
-        err?.message || "Something went wrong. Please try again later."
+        err?.message || "Something went wrong. Please try again later.",
       );
     }
   };
 
   return (
     <section id="contact" className="relative z-10 overflow-hidden py-24">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto space-y-3 mb-16">
-          <span className="px-3 py-1 bg-blue-100 text-blue-700 dark:bg-blue-950/70 dark:text-blue-300 rounded-full text-xs font-bold uppercase tracking-wider">
+        <div className="mx-auto mb-14 max-w-2xl space-y-3 text-center">
+          <span className="inline-block rounded-full border border-blue-200/80 bg-blue-50 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-blue-700 dark:border-cyan-500/25 dark:bg-cyan-950/60 dark:text-cyan-300">
             Get In Touch
           </span>
-          <h2 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white">
-            {` Have Questions? We're Here to Help`}
+          <h2 className="text-3xl font-black text-slate-900 sm:text-4xl dark:text-white">
+            Have Questions? We&apos;re Here to Help
           </h2>
-          <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base">
+          <p className="text-sm text-slate-600 sm:text-base dark:text-slate-400">
             Whether you need help booking a pro, tracking an existing order, or
             joining as a service provider, our team is standing by.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-3">
           {/* Left Info Cards */}
           <div className="space-y-4">
-            <div className="p-6 bg-white rounded-2xl border border-slate-200 shadow-sm space-y-3 dark:bg-slate-900/80 dark:border-slate-800">
-              <div className="w-10 h-10 bg-blue-50 text-blue-600 dark:bg-blue-950/70 dark:text-blue-400 rounded-xl flex items-center justify-center text-lg">
+            <div className="space-y-3 rounded-3xl border border-slate-200/80 bg-white/85 p-6 shadow-xs backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-900/75">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-lg text-blue-600 dark:bg-blue-950/70 dark:text-cyan-400">
                 <FiMail />
               </div>
-              <h3 className="font-bold text-slate-900 dark:text-white text-base">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 Email Support
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -89,52 +85,38 @@ export default function ContactSection() {
               </p>
               <a
                 href="mailto:support@nearfix.com"
-                className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline block"
+                className="block text-xs font-bold text-blue-600 hover:underline dark:text-cyan-400"
               >
                 support@nearfix.com
               </a>
             </div>
 
-            <div className="p-6 bg-white rounded-2xl border border-slate-200 shadow-sm space-y-3 dark:bg-slate-900/80 dark:border-slate-800">
-              <div className="w-10 h-10 bg-teal-50 text-teal-600 dark:bg-teal-950/70 dark:text-teal-400 rounded-xl flex items-center justify-center text-lg">
+            <div className="space-y-3 rounded-3xl border border-slate-200/80 bg-white/85 p-6 shadow-xs backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-900/75">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-50 text-lg text-teal-600 dark:bg-teal-950/70 dark:text-teal-400">
                 <FiPhone />
               </div>
-              <h3 className="font-bold text-slate-900 dark:text-white text-base">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 Phone Hotline
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Mon-Fri from 8:00 AM to 8:00 PM EST.
+                Mon–Fri from 8:00 AM to 8:00 PM.
               </p>
               <a
                 href="tel:+18005556327"
-                className="text-xs font-bold text-teal-600 dark:text-teal-400 hover:underline block"
+                className="block text-xs font-bold text-teal-600 hover:underline dark:text-teal-400"
               >
                 +1 (800) 555-NEAR
               </a>
             </div>
-
-            {/* <div className="p-6 bg-white rounded-2xl border border-slate-200 shadow-sm space-y-3">
-              <div className="w-10 h-10 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center text-lg">
-                <FiMapPin />
-              </div>
-              <h3 className="font-bold text-slate-900 text-base">
-                Headquarters
-              </h3>
-              <p className="text-xs text-slate-500 leading-relaxed">
-                100 Innovation Way, Suite 500
-                <br />
-                San Francisco, CA 94105
-              </p>
-            </div> */}
           </div>
 
           {/* Right Interactive Form */}
-          <div className="lg:col-span-2 bg-white p-8 rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 space-y-6 dark:bg-slate-900/80 dark:border-slate-800 dark:shadow-none">
+          <div className="space-y-6 rounded-3xl border border-slate-200/80 bg-white/90 p-8 shadow-xl shadow-slate-200/40 backdrop-blur-xl lg:col-span-2 dark:border-slate-800/90 dark:bg-slate-900/80 dark:shadow-none">
             <div>
               <h3 className="text-xl font-bold text-slate-900 dark:text-white">
                 Send us a Direct Message
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 Fill out the form below and we will respond within 24 hours.
               </p>
             </div>
@@ -143,44 +125,44 @@ export default function ContactSection() {
               <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-emerald-800 text-xs font-bold flex items-center gap-2 dark:bg-emerald-950/60 dark:border-emerald-800 dark:text-emerald-300"
+                className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-bold text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
               >
-                <FiCheckCircle className="text-lg text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <FiCheckCircle className="shrink-0 text-lg text-emerald-600 dark:text-emerald-400" />
                 Thank you! Your message has been sent successfully.
               </motion.div>
             )}
 
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-bold uppercase text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="mb-1.5 block text-xs font-bold uppercase text-slate-700 dark:text-slate-300">
                     Your Name
                   </label>
                   <input
                     {...register("name")}
                     type="text"
                     placeholder="John Doe"
-                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition-all dark:bg-slate-800/80 dark:border-slate-700 dark:text-slate-100 dark:focus:bg-slate-800"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-medium text-slate-900 transition-all placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-100 dark:focus:bg-slate-800"
                   />
                   {errors.name && (
-                    <p className="text-[11px] text-rose-500 mt-1">
+                    <p className="mt-1 text-[11px] text-rose-500">
                       {errors.name.message}
                     </p>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="mb-1.5 block text-xs font-bold uppercase text-slate-700 dark:text-slate-300">
                     Email Address
                   </label>
                   <input
                     {...register("email")}
                     type="email"
                     placeholder="john@example.com"
-                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition-all dark:bg-slate-800/80 dark:border-slate-700 dark:text-slate-100 dark:focus:bg-slate-800"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-medium text-slate-900 transition-all placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-100 dark:focus:bg-slate-800"
                   />
                   {errors.email && (
-                    <p className="text-[11px] text-rose-500 mt-1">
+                    <p className="mt-1 text-[11px] text-rose-500">
                       {errors.email.message}
                     </p>
                   )}
@@ -188,55 +170,55 @@ export default function ContactSection() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase text-slate-700 dark:text-slate-300 mb-1">
+                <label className="mb-1.5 block text-xs font-bold uppercase text-slate-700 dark:text-slate-300">
                   Subject
                 </label>
                 <input
                   {...register("subject")}
                   type="text"
                   placeholder="Inquiry about Plumbing Services"
-                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition-all dark:bg-slate-800/80 dark:border-slate-700 dark:text-slate-100 dark:focus:bg-slate-800"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-medium text-slate-900 transition-all placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-100 dark:focus:bg-slate-800"
                 />
                 {errors.subject && (
-                  <p className="text-[11px] text-rose-500 mt-1">
+                  <p className="mt-1 text-[11px] text-rose-500">
                     {errors.subject.message}
                   </p>
                 )}
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase text-slate-700 dark:text-slate-300 mb-1">
+                <label className="mb-1.5 block text-xs font-bold uppercase text-slate-700 dark:text-slate-300">
                   Message
                 </label>
                 <textarea
                   {...register("message")}
                   rows={4}
                   placeholder="How can we help you today?"
-                  className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition-all resize-none dark:bg-slate-800/80 dark:border-slate-700 dark:text-slate-100 dark:focus:bg-slate-800"
+                  className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs font-medium text-slate-900 transition-all placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-100 dark:focus:bg-slate-800"
                 />
                 {errors.message && (
-                  <p className="text-[11px] text-rose-500 mt-1">
+                  <p className="mt-1 text-[11px] text-rose-500">
                     {errors.message.message}
                   </p>
                 )}
               </div>
 
-                            <AnimatePresence>
+              <AnimatePresence>
                 {submitted ? (
                   <motion.div
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
-                    className="flex flex-col items-center justify-center py-8 text-center gap-3"
+                    className="flex flex-col items-center justify-center gap-3 py-6 text-center"
                   >
-                    <div className="w-16 h-16 bg-emerald-50 dark:bg-emerald-950/60 rounded-full flex items-center justify-center">
-                      <FiCheckCircle className="w-8 h-8 text-emerald-500 dark:text-emerald-400" />
+                    <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 dark:bg-emerald-950/60">
+                      <FiCheckCircle className="h-7 w-7 text-emerald-500 dark:text-emerald-400" />
                     </div>
                     <div>
-                      <p className="font-bold text-slate-900 dark:text-white text-base">
+                      <p className="text-base font-bold text-slate-900 dark:text-white">
                         Message Sent!
                       </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                         Your message has been received. Our team will get back
                         to you shortly.
                       </p>
@@ -246,7 +228,7 @@ export default function ContactSection() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full sm:w-auto px-8 py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-md shadow-blue-500/20 transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
+                    className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-linear-to-r from-blue-600 to-cyan-500 px-8 py-3.5 text-xs font-bold text-white shadow-md shadow-blue-500/20 transition-all hover:opacity-95 active:scale-95 disabled:opacity-50 sm:w-auto"
                   >
                     <FiSend />
                     {isSubmitting ? "Sending Message..." : "Send Message"}

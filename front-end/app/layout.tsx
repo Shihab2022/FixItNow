@@ -17,7 +17,8 @@ const themeInitScript = `
 (function() {
   try {
     var saved = localStorage.getItem('nearfix-theme');
-    var isDark = saved === 'dark';
+    var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var isDark = saved === 'dark' || (saved !== 'light' && prefersDark);
     document.documentElement.classList.toggle('dark', isDark);
   } catch (e) {}
 })();
@@ -34,7 +35,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body
-        className={`${inter.className} bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200 selection:bg-blue-600 selection:text-white`}
+        className={`${inter.className} bg-[#f8fafc] text-slate-900 dark:bg-[#060913] dark:text-slate-100 antialiased transition-colors duration-300 selection:bg-blue-600 selection:text-white`}
       >
         <ThemeProvider>
           <Toaster position="top-right" reverseOrder={false} />

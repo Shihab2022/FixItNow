@@ -28,6 +28,12 @@ function getStoredTheme(): Theme {
     if (saved === "dark" || saved === "light") {
       return saved;
     }
+    if (
+      window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches
+    ) {
+      return "dark";
+    }
   } catch {
     // Ignore storage access errors
   }

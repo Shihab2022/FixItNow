@@ -4,9 +4,10 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { getAllServicesApi } from "@/service/publicApi";
-import { Star, MapPin, Wrench } from "lucide-react";
+import { Star, MapPin, Wrench, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { FaArrowRight } from "react-icons/fa6";
+
 const getServiceImageUrl = (id: string) => {
   const hash = id.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0);
   const imageIndex = (hash % 6) + 1;
@@ -20,6 +21,7 @@ const getServiceImageUrl = (id: string) => {
   ];
   return sampleImages[imageIndex - 1];
 };
+
 export interface BackendService {
   id: string;
   title: string;
@@ -47,39 +49,68 @@ export interface BackendService {
   rating?: number;
   imageUrl?: string;
 }
+
 export function FeaturedServices() {
   const [services, setServices] = useState<BackendService[]>([]);
+  const [loading, setLoading] = useState(true);
+
   const getAllServices = async () => {
     try {
+      setLoading(true);
       const res = await getAllServicesApi();
       if (res?.data?.success) {
         setServices(res.data.data.data);
       }
-      // cons
     } catch (err) {
       console.error("Error fetching services:", err);
+    } finally {
+      setLoading(false);
     }
   };
 
   useEffect(() => {
     getAllServices();
   }, []);
+
   return (
     <section id="services" className="relative z-10 py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
+        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <h2 className="font-bold text-slate-900 dark:text-white text-3xl tracking-tight sm:text-4xl">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-blue-600 shadow-xs dark:border-slate-800 dark:bg-slate-900 dark:text-cyan-400">
+              Most Booked
+            </span>
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
               Featured Services
             </h2>
             <p className="mt-2 text-slate-600 dark:text-slate-400">
-              Explore our highest-rated professional home services.
+              Transparent upfront pricing from vetted professionals near you.
             </p>
           </div>
+          <Link
+            href="/services"
+            className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-blue-300 hover:text-blue-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-cyan-500/40 dark:hover:text-cyan-400"
+          >
+            Explore Marketplace <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
         </div>
 
-        {services.length > 0 && (
-          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {loading && services.length === 0 ? (
+          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {[0, 1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className="h-88 animate-pulse rounded-3xl border border-slate-200/80 bg-white/70 p-4 dark:border-slate-800 dark:bg-slate-900/60"
+              >
+                <div className="h-44 w-full rounded-2xl bg-slate-200/70 dark:bg-slate-800" />
+                <div className="mt-4 h-4 w-2/3 rounded bg-slate-200/70 dark:bg-slate-800" />
+                <div className="mt-2 h-3 w-full rounded bg-slate-200/60 dark:bg-slate-800/80" />
+                <div className="mt-6 h-9 w-full rounded-xl bg-slate-200/70 dark:bg-slate-800" />
+              </div>
+            ))}
+          </div>
+        ) : services.length > 0 ? (
+          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {services.slice(0, 4).map((service) => {
               const imageUrl =
                 service.imageUrl || getServiceImageUrl(service.id);
@@ -89,7 +120,7 @@ export function FeaturedServices() {
               return (
                 <div
                   key={service.id}
-                  className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-200 bg-white p-4 shadow-xs transition hover:shadow-xl hover:border-blue-200 dark:border-slate-800 dark:bg-slate-900/80 dark:hover:border-blue-500/60"
+                  className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/80 bg-white/90 p-4 shadow-xs backdrop-blur-md transition-all hover:-translate-y-1 hover:border-blue-300 hover:shadow-xl hover:shadow-blue-500/10 dark:border-slate-800/90 dark:bg-slate-900/80 dark:hover:border-cyan-500/50 dark:hover:shadow-cyan-950/40"
                 >
                   <div>
                     <div className="relative h-44 w-full overflow-hidden rounded-2xl bg-slate-100 dark:bg-slate-800">
@@ -97,86 +128,100 @@ export function FeaturedServices() {
                         src={imageUrl}
                         alt={service.title}
                         fill
-                        className="object-cover transition duration-300 group-hover:scale-105"
+                        className="object-cover transition duration-500 group-hover:scale-105"
                       />
-                      <span className="absolute top-3 left-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-slate-800 backdrop-blur-md dark:bg-slate-900/90 dark:text-slate-100">
+                      <div className="absolute inset-0 bg-linear-to-t from-slate-950/40 via-transparent to-transparent" />
+                      <span className="absolute top-3 left-3 rounded-full bg-white/95 px-3 py-1 text-[11px] font-semibold text-slate-800 shadow-xs backdrop-blur-md dark:bg-slate-900/90 dark:text-slate-100">
                         {service.category?.name || "Service"}
+                      </span>
+                      <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-slate-950/75 px-2.5 py-1 text-[11px] font-semibold text-amber-300 backdrop-blur-md">
+                        <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                        {rating}
                       </span>
                     </div>
 
-                    {/* Meta info */}
                     <div className="mt-4">
                       <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                        <span className="flex items-center gap-1 font-semibold text-amber-600 dark:text-amber-400">
-                          <Star className="h-3.5 w-3.5 fill-amber-400" />
-                          {rating} ({bookingCount} bookings)
+                        <span className="font-medium">
+                          {bookingCount} bookings
                         </span>
-
                         {service.location && (
-                          <span className="flex items-center gap-1 text-slate-500 dark:text-slate-400 font-medium">
-                            <MapPin className="h-3.5 w-3.5 text-slate-400" />
-                            {service.location}
+                          <span className="flex items-center gap-1 truncate font-medium">
+                            <MapPin className="h-3.5 w-3.5 shrink-0 text-blue-500 dark:text-cyan-400" />
+                            <span className="truncate">{service.location}</span>
                           </span>
                         )}
                       </div>
 
-                      <h3 className="mt-2 text-lg font-bold text-slate-900 dark:text-white line-clamp-1">
+                      <h3 className="mt-2 line-clamp-1 text-lg font-bold text-slate-900 dark:text-white">
                         {service.title}
                       </h3>
 
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 line-clamp-2">
+                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                         {service.description}
                       </p>
 
                       {service.technician?.name && (
-                        <div className="mt-3 flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 font-medium">
-                          <Wrench className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                        <div className="mt-3 flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+                          <Wrench className="h-3.5 w-3.5 text-blue-600 dark:text-cyan-400" />
                           <span>by {service.technician.name}</span>
                         </div>
                       )}
                     </div>
                   </div>
 
-                  <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4 dark:border-slate-800">
+                  <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 dark:border-slate-800">
                     <div>
                       <span className="block text-[11px] font-medium text-slate-400">
-                        Price
+                        Starting at
                       </span>
-                      <span className="text-lg font-bold text-blue-600 dark:text-blue-400">
+                      <span className="text-lg font-extrabold text-blue-600 dark:text-cyan-400">
                         ${service.price}
                       </span>
                     </div>
                     <div className="flex gap-2">
-                      <Link href={`/technicians/${service.technicianId}`}>
-                        <button className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 cursor-pointer dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
-                          Profile
-                        </button>
+                      <Link
+                        href={`/technicians/${service.technicianId}`}
+                        className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                      >
+                        Profile
                       </Link>
-                      <Link href={`/booking/${service.id}`}>
-                        <button className="rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 cursor-pointer">
-                          Book
-                        </button>
+                      <Link
+                        href={`/booking/${service.id}`}
+                        className="rounded-xl bg-linear-to-r from-blue-600 to-cyan-500 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:opacity-95"
+                      >
+                        Book
                       </Link>
                     </div>
-                    {/* <button className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-600 cursor-pointer">
-                      Book Now
-                    </button> */}
                   </div>
                 </div>
               );
             })}
           </div>
+        ) : (
+          <div className="mt-10 rounded-3xl border border-dashed border-slate-300 bg-white/60 p-10 text-center dark:border-slate-800 dark:bg-slate-900/50">
+            <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
+              No featured services loaded right now. Explore all services in the
+              marketplace.
+            </p>
+            <Link
+              href="/services"
+              className="mt-4 inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-2.5 text-xs font-semibold text-white"
+            >
+              Browse Services <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         )}
       </div>
+
       {services.length > 8 && (
         <div className="mt-10 text-center">
-          <Link href="/services">
-            <button className="inline-flex cursor-pointer items-center gap-2 rounded-2xl text-sm font-bold text-blue-700 dark:text-blue-400">
-              <>
-                Show All Services ({services.length}){" "}
-                <FaArrowRight className="h-4 w-4" />
-              </>
-            </button>
+          <Link
+            href="/services"
+            className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-5 py-2.5 text-xs font-bold text-blue-700 transition hover:bg-blue-100 dark:border-cyan-500/30 dark:bg-cyan-950/50 dark:text-cyan-300 dark:hover:bg-cyan-900/50"
+          >
+            Show All Services ({services.length})
+            <FaArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
       )}

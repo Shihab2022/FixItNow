@@ -5,11 +5,17 @@
 :root {
   --background: #f8fafc;
   --foreground: #0f172a;
+  --surface: #ffffff;
+  --surface-muted: #f1f5f9;
+  --border-subtle: rgba(15, 23, 42, 0.08);
 }
 
 .dark {
-  --background: #020617;
+  --background: #060913;
   --foreground: #f1f5f9;
+  --surface: #0d1324;
+  --surface-muted: #131c33;
+  --border-subtle: rgba(148, 163, 184, 0.14);
 }
 
 @theme inline {
