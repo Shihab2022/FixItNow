@@ -3,6 +3,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   Search,
   Menu,
@@ -16,6 +17,9 @@ import ProfileDropdown from "./profileDropdown";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 export function Header({ user }: { user?: any }) {
+  const pathname = usePathname();
+  const loginHref =
+    pathname === "/diagnose" ? "/login?redirect=/diagnose" : "/login";
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -126,7 +130,7 @@ export function Header({ user }: { user?: any }) {
           ) : (
             <>
               <Link
-                href="/login"
+                href={loginHref}
                 className="rounded-full px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-200/60 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 Log in
@@ -224,7 +228,7 @@ export function Header({ user }: { user?: any }) {
               ) : (
                 <div className="flex flex-col gap-2">
                   <Link
-                    href="/login"
+                    href={loginHref}
                     onClick={() => setIsMobileMenuOpen(false)}
                     className="w-full rounded-xl border border-slate-200 py-2.5 text-center font-semibold text-slate-800 dark:border-slate-700 dark:text-slate-100"
                   >

@@ -28,6 +28,7 @@ const stripJsonFences = (raw: string): string => {
 
 const buildPrompt = (
   categories: CategorySummary[],
+  hasImages: boolean,
   description?: string,
   location?: string,
 ): string => {
@@ -41,10 +42,13 @@ const buildPrompt = (
           .join("\n")
       : "- No predefined categories available; suggest the closest standard home-service category name.";
 
+  const hasDescription = Boolean(description?.trim());
+
   return `You are NearFix's expert home-repair and appliance diagnostic assistant serving customers in Bangladesh (currency: BDT / Bangladeshi Taka ৳).
 
 Analyze the uploaded photo(s) and/or customer description carefully to diagnose the home repair issue.
-Customer description: ${description?.trim() ? `"${description.trim()}"` : "None provided (rely on the image(s))."}
+Uploaded photo(s) attached: ${hasImages ? "YES" : "NO"}
+Customer description: ${hasDescription ? `"${description!.trim()}"` : "None provided (rely on the image(s))."}
 Customer area/city: ${location?.trim() || "Bangladesh (general urban rates, e.g. Dhaka/Chattogram)"}
 
 Available NearFix service categories in the database:
@@ -52,6 +56,11 @@ ${categoryList}
 
 Return ONLY a valid JSON object (no markdown fences, no extra prose) matching this exact structure:
 {
+  "photoDetection": {
+    "status": "NO_PHOTO" | "MATCHED" | "MISMATCH" | "NOT_DETECTED",
+    "detectedSubject": "Brief factual description of what is actually visible in the uploaded photo(s), or empty string if NO_PHOTO",
+    "message": "Clear explanation of whether the uploaded photo was detected and matched to a home repair issue, or empty string if NO_PHOTO"
+  },
   "diagnosisTitle": "Short clear task title (max 80 chars, e.g. 'Leaking Kitchen Sink P-Trap Valve')",
   "likelyRootCause": "Plain-language explanation of what appears wrong and why it happens (2-4 sentences)",
   "detailedSummary": "Actionable technical summary suitable for a Job Request post so a technician understands the scope, symptoms, and visible condition",
@@ -72,7 +81,21 @@ Return ONLY a valid JSON object (no markdown fences, no extra prose) matching th
   "questionsForTechnician": ["2-4 smart questions to ask the technician to confirm the final quote"]
 }
 
-Rules:
+Photo Detection & Verification Rules (CRITICAL):
+- If Uploaded photo(s) attached is NO:
+  - Set photoDetection.status to "NO_PHOTO", detectedSubject to "", and message to "".
+- If Uploaded photo(s) attached is YES (NEVER return "NO_PHOTO" when images are attached):
+  1. First inspect the actual image(s) independently of the customer description and describe what is truly visible in photoDetection.detectedSubject (e.g., "Exterior view of a residential house", "Kitchen sink cabinet and leaking P-trap pipe", "Blurry dark photo with no clear subject").
+  2. Check if the photo genuinely shows a specific home repair, appliance, plumbing, electrical, carpentry, painting, or maintenance defect/subject AND whether it matches the customer's description (if provided).
+  3. Use "MATCHED" ONLY when the photo clearly shows a relevant home repair/maintenance subject AND matches the customer's description (if provided). Set message to a brief confirmation (e.g., "Detected leaking under-sink pipe in the uploaded photo.").
+  4. Use "MISMATCH" when the photo clearly shows something different from the customer's description (for example: customer describes a leaking kitchen sink pipe, but the photo shows a house exterior, a car, a person, a landscape, or a completely different appliance). In this case:
+     - Set photoDetection.message to clearly state that the uploaded photo was NOT detected as matching the described issue (naming what the photo actually shows) and that the diagnosis is based on the written description only.
+     - Still provide the complete diagnosis, root cause, BDT cost estimate, category, diyTips, and questionsForTechnician based on the customer's written description.
+  5. Use "NOT_DETECTED" when no home repair or maintenance issue can be detected in the photo (e.g., an unrelated normal scene like a house exterior, selfie, food, nature, random object, or a too-blurry/dark/unreadable photo):
+     - If a customer description WAS provided: still diagnose the issue based on the written description, and state in photoDetection.message that no matching repair issue was detected in the uploaded photo so the diagnosis is based on the description only.
+     - If NO customer description was provided: do NOT invent or guess a repair defect. Set diagnosisTitle to "No Repair Issue Detected in Photo", likelyRootCause and detailedSummary to explain what was seen and why no repair issue could be identified, urgency to "LOW", complexity to "SIMPLE", safetyAlerts to [], estimatedPriceBdt to { "min": 0, "max": 0, "suggestedBudget": 0, "note": "Upload a clear close-up photo of the issue or add a description to estimate repair cost." }, recommendedCategoryId to null, recommendedCategoryName to "General", categoryConfidence to 0, searchKeywords to [], diyTips to [], questionsForTechnician to [], and set photoDetection.message asking the customer to upload a clear close-up photo of the actual problem or describe it in text.
+
+General Rules:
 - Be conservative and safety-first. If there are sparks, burning smells, exposed live wires, gas leaks, or major flooding, set urgency to "EMERGENCY", include clear immediate shut-off instructions in safetyAlerts, and keep diyTips empty or strictly non-invasive.
 - Estimate realistic repair prices in Bangladesh (BDT). Ensure min <= suggestedBudget <= max.
 - Understand Bangla or Banglish descriptions if provided, and respond in clear English.`;
@@ -174,7 +197,12 @@ export const runGeminiDiagnosis = async (
     );
   }
 
-  const prompt = buildPrompt(categories, description, location);
+  const prompt = buildPrompt(
+    categories,
+    images.length > 0,
+    description,
+    location,
+  );
   const primaryModel = config.ai.gemini_model || "gemini-2.5-flash";
   const initialCandidates = Array.from(
     new Set([

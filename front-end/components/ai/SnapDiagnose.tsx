@@ -8,11 +8,15 @@ import {
   AlertTriangle,
   ArrowRight,
   Camera,
+  CameraOff,
   CheckCircle2,
   ClipboardPlus,
+  FileText,
   HelpCircle,
   Loader2,
+  LogIn,
   MapPin,
+  RotateCcw,
   ShieldAlert,
   Sparkles,
   Tag,
@@ -22,8 +26,11 @@ import {
 } from "lucide-react";
 import { DiagnosisResult, diagnoseProblem, getAiStatus } from "@/service/ai";
 import {
+  clearPendingDiagnosisState,
   DiagnosisJobDraft,
+  loadPendingDiagnosisState,
   saveDiagnosisJobDraft,
+  savePendingDiagnosisState,
 } from "@/lib/diagnosisDraft";
 import { showToast } from "@/components/toast/toast";
 import { toastTypes } from "@/app/constant";
@@ -134,6 +141,48 @@ const compressImageForUpload = async (file: File): Promise<File> => {
   });
 };
 
+/** Small data-URL thumbnail so uploaded photo previews survive a login redirect */
+const createThumbnailDataUrl = async (file: File): Promise<string | null> => {
+  if (!file.type.startsWith("image/")) return null;
+  return new Promise((resolve) => {
+    const img = new window.Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const maxDim = 360;
+      let { width, height } = img;
+      if (width > maxDim || height > maxDim) {
+        if (width >= height) {
+          height = Math.round((height * maxDim) / width);
+          width = maxDim;
+        } else {
+          width = Math.round((width * maxDim) / height);
+          height = maxDim;
+        }
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      URL.revokeObjectURL(url);
+      if (!ctx) {
+        resolve(null);
+        return;
+      }
+      ctx.drawImage(img, 0, 0, width, height);
+      try {
+        resolve(canvas.toDataURL("image/jpeg", 0.72));
+      } catch {
+        resolve(null);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve(null);
+    };
+    img.src = url;
+  });
+};
+
 export default function SnapDiagnose({
   user,
   onPostAsJobRequest,
@@ -143,6 +192,9 @@ export default function SnapDiagnose({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [photos, setPhotos] = useState<SelectedPhoto[]>([]);
+  const [restoredPhotoPreviews, setRestoredPhotoPreviews] = useState<string[]>(
+    [],
+  );
   const [description, setDescription] = useState("");
   const [location, setLocation] = useState(user?.address || "Dhaka, Bangladesh");
   const [analyzing, setAnalyzing] = useState(false);
@@ -159,6 +211,25 @@ export default function SnapDiagnose({
         setAiStatus(res.data.data);
       }
     });
+  }, []);
+
+  // Restore saved AI diagnosis state (e.g., after redirecting through /login)
+  useEffect(() => {
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (cancelled) return;
+      const saved = loadPendingDiagnosisState();
+      if (!saved) return;
+      setResult(saved.result);
+      if (saved.description) setDescription(saved.description);
+      if (saved.location) setLocation(saved.location);
+      if (saved.photoPreviews && saved.photoPreviews.length > 0) {
+        setRestoredPhotoPreviews(saved.photoPreviews);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -194,6 +265,7 @@ export default function SnapDiagnose({
         "Maximum 3 photos allowed — extra files were skipped.",
       );
     }
+    setRestoredPhotoPreviews([]);
     setPhotos((prev) => [...prev, ...toAdd]);
   };
 
@@ -233,8 +305,35 @@ export default function SnapDiagnose({
 
       const res = await diagnoseProblem(formData);
       if (res?.data?.success && res?.data?.data) {
-        setResult(res.data.data);
-        showToast(toastTypes.SUCCESS, "AI diagnosis ready!");
+        const data = res.data.data;
+        setResult(data);
+        const thumbnails = (
+          await Promise.all(photos.map((p) => createThumbnailDataUrl(p.file)))
+        ).filter((t): t is string => Boolean(t));
+        setRestoredPhotoPreviews(thumbnails);
+        savePendingDiagnosisState({
+          result: data,
+          description: description.trim(),
+          location: location.trim(),
+          photoPreviews: thumbnails,
+        });
+        const photoStatus = data.photoDetection?.status;
+        if (data.hasDiagnosis === false) {
+          showToast(
+            toastTypes.WARNING,
+            "Photo not detected as a home repair issue.",
+          );
+        } else if (
+          photoStatus === "MISMATCH" ||
+          photoStatus === "NOT_DETECTED"
+        ) {
+          showToast(
+            toastTypes.WARNING,
+            "Diagnosis based on description — uploaded photo was not detected for this issue.",
+          );
+        } else {
+          showToast(toastTypes.SUCCESS, "AI diagnosis ready!");
+        }
       } else {
         const msg =
           res?.message ||
@@ -250,6 +349,25 @@ export default function SnapDiagnose({
     } finally {
       setAnalyzing(false);
     }
+  };
+
+  const handleResetDiagnosis = () => {
+    clearPendingDiagnosisState();
+    setResult(null);
+    setErrorMsg(null);
+    setRestoredPhotoPreviews([]);
+  };
+
+  const handleLoginToContinue = () => {
+    if (result) {
+      savePendingDiagnosisState({
+        result,
+        description: description.trim(),
+        location: location.trim(),
+        photoPreviews: restoredPhotoPreviews,
+      });
+    }
+    router.push("/login?redirect=/diagnose");
   };
 
   const handlePostAsJobRequest = () => {
@@ -325,7 +443,7 @@ export default function SnapDiagnose({
                   }`}
                 />
                 {aiStatus.configured
-                  ? `Free AI Ready (${aiStatus.activeProviders[0]})`
+                  ? "Free AI Ready"
                   : "AI Key Setup Needed"}
               </span>
             </div>
@@ -371,6 +489,38 @@ export default function SnapDiagnose({
               }}
             />
           </div>
+
+          {photos.length === 0 && restoredPhotoPreviews.length > 0 && (
+            <div className="mt-4 space-y-2">
+              <div className="flex items-center justify-between max-w-lg">
+                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                  Analyzed photos (restored)
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setRestoredPhotoPreviews([])}
+                  className="text-xs font-semibold text-slate-500 hover:text-rose-600 transition cursor-pointer"
+                >
+                  Clear previews
+                </button>
+              </div>
+              <div className="grid grid-cols-3 gap-3 max-w-lg">
+                {restoredPhotoPreviews.map((src, idx) => (
+                  <div
+                    key={idx}
+                    className="relative aspect-square rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={src}
+                      alt={`Analyzed photo ${idx + 1}`}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {photos.length > 0 && (
             <div className="mt-4 grid grid-cols-3 gap-3 max-w-lg">
@@ -478,13 +628,101 @@ export default function SnapDiagnose({
         </div>
       </form>
 
+      {/* Photo Not Detected (no description provided) */}
+      {result && result.hasDiagnosis === false && (
+        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-6 shadow-sm space-y-3 animate-in fade-in duration-300 dark:border-amber-800 dark:bg-amber-950/50">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 text-amber-900 dark:text-amber-100">
+              <CameraOff className="w-5 h-5 shrink-0 text-amber-600 dark:text-amber-400" />
+              <h3 className="text-base font-bold">
+                Photo Not Detected — No Repair Issue Found
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick={handleResetDiagnosis}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white/80 px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-white transition cursor-pointer dark:border-amber-700 dark:bg-amber-950/70 dark:text-amber-100"
+            >
+              <RotateCcw className="w-3.5 h-3.5" /> New Diagnosis
+            </button>
+          </div>
+          {result.photoDetection?.detectedSubject && (
+            <p className="text-xs font-semibold text-amber-900 dark:text-amber-200">
+              Detected in uploaded photo:{" "}
+              <span className="font-normal">
+                {result.photoDetection.detectedSubject}
+              </span>
+            </p>
+          )}
+          <p className="text-sm text-amber-900 dark:text-amber-100 leading-relaxed">
+            {result.photoDetection?.message ||
+              result.likelyRootCause ||
+              "We could not detect a home repair or maintenance issue in the uploaded photo."}
+          </p>
+          <p className="text-xs text-amber-800 dark:text-amber-200">
+            Tip: Upload a clear close-up photo of the damaged area (e.g., leaking
+            pipe, AC error display, broken switch) or write a short description
+            above.
+          </p>
+        </div>
+      )}
+
       {/* AI Diagnosis Result */}
-      {result && urgencyStyle && (
+      {result && result.hasDiagnosis !== false && urgencyStyle && (
         <div className="space-y-6 animate-in fade-in duration-300">
+          {/* Photo Detection Notice (Mismatch / Not Detected / Verified) */}
+          {result.photoDetection &&
+            (result.photoDetection.status === "MISMATCH" ||
+              result.photoDetection.status === "NOT_DETECTED") && (
+              <div className="rounded-2xl border border-amber-300 bg-amber-50 p-5 space-y-2 text-amber-950 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-100">
+                <div className="flex flex-wrap items-center gap-2">
+                  <CameraOff className="w-5 h-5 shrink-0 text-amber-600 dark:text-amber-400" />
+                  <span className="rounded-full bg-amber-600 px-2.5 py-0.5 text-[11px] font-bold uppercase text-white">
+                    Photo Not Detected
+                  </span>
+                  <span className="text-sm font-bold">
+                    {result.photoDetection.status === "MISMATCH"
+                      ? "Uploaded photo does not match your description"
+                      : "No matching repair issue detected in the uploaded photo"}
+                  </span>
+                </div>
+                {result.photoDetection.detectedSubject && (
+                  <p className="text-xs font-semibold">
+                    Detected in photo:{" "}
+                    <span className="font-normal">
+                      {result.photoDetection.detectedSubject}
+                    </span>
+                  </p>
+                )}
+                <p className="text-sm leading-relaxed">
+                  {result.photoDetection.message ||
+                    "The uploaded photo was not detected as matching the described issue. The diagnosis below is based on your written description only."}
+                </p>
+                <p className="text-xs opacity-85">
+                  Note: The diagnosis below is generated from your text
+                  description. Upload a clear photo of the actual issue if you
+                  want visual verification.
+                </p>
+              </div>
+            )}
+
+          {result.photoDetection?.status === "MATCHED" && (
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-100">
+              <div className="flex items-center gap-2 text-sm">
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                <span className="font-semibold">Photo Detected:</span>
+                <span>
+                  {result.photoDetection.message ||
+                    result.photoDetection.detectedSubject}
+                </span>
+              </div>
+            </div>
+          )}
+
           {/* Safety & Urgency Banner */}
           <div className={`rounded-2xl border p-5 space-y-3 ${urgencyStyle.box}`}>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
                 <ShieldAlert className="w-5 h-5 shrink-0" />
                 <span
                   className={`rounded-full px-3 py-0.5 text-xs font-bold uppercase ${urgencyStyle.badge}`}
@@ -493,9 +731,13 @@ export default function SnapDiagnose({
                 </span>
                 <span className="text-sm font-bold">{urgencyStyle.label}</span>
               </div>
-              <span className="text-xs opacity-75">
-                Model: {result.providerUsed}
-              </span>
+              <button
+                type="button"
+                onClick={handleResetDiagnosis}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-current/20 bg-white/60 px-3 py-1 text-xs font-semibold hover:bg-white/90 transition cursor-pointer dark:bg-slate-900/50 dark:hover:bg-slate-900"
+              >
+                <RotateCcw className="w-3.5 h-3.5" /> New Diagnosis
+              </button>
             </div>
 
             {result.safetyAlerts.length > 0 && (
@@ -512,8 +754,8 @@ export default function SnapDiagnose({
 
           {/* Core Diagnosis Card */}
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-6 dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
-              <div className="space-y-2">
+            <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5 border-b border-slate-100 dark:border-slate-800 pb-6">
+              <div className="space-y-3 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                     <Tag className="w-3.5 h-3.5 text-blue-600" />
@@ -523,30 +765,59 @@ export default function SnapDiagnose({
                     <Wrench className="w-3.5 h-3.5" />
                     {COMPLEXITY_LABELS[result.complexity]}
                   </span>
+                  {result.analyzedImageCount > 0 && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
+                      <Camera className="w-3.5 h-3.5" />
+                      {result.analyzedImageCount}{" "}
+                      {result.analyzedImageCount === 1 ? "Photo" : "Photos"} Analyzed
+                    </span>
+                  )}
                 </div>
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+
+                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
                   {result.diagnosisTitle}
                 </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {result.likelyRootCause}
-                </p>
+
+                <div className="space-y-3 pt-1">
+                  <div className="rounded-xl bg-slate-50/80 p-3.5 dark:bg-slate-800/50">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                      Likely Root Cause
+                    </p>
+                    <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                      {result.likelyRootCause}
+                    </p>
+                  </div>
+
+                  {result.detailedSummary &&
+                    result.detailedSummary !== result.likelyRootCause && (
+                      <div className="rounded-xl border border-slate-100 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-950/40">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1 flex items-center gap-1.5">
+                          <FileText className="w-3.5 h-3.5 text-blue-600" />
+                          Technician Scope &amp; Assessment
+                        </p>
+                        <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                          {result.detailedSummary}
+                        </p>
+                      </div>
+                    )}
+                </div>
               </div>
 
               {/* BDT Cost Box */}
-              <div className="shrink-0 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 min-w-56 dark:border-emerald-800 dark:bg-emerald-950/40">
+              <div className="shrink-0 rounded-2xl border border-emerald-200 bg-linear-to-br from-emerald-50 to-teal-50/60 p-5 lg:w-64 dark:border-emerald-800 dark:from-emerald-950/50 dark:to-teal-950/30">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                   Estimated Repair Cost
                 </p>
-                <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
+                <p className="mt-1.5 text-2xl font-black text-slate-900 dark:text-white">
                   ৳{result.estimatedPriceBdt.min.toLocaleString()} – ৳
                   {result.estimatedPriceBdt.max.toLocaleString()}
                 </p>
-                <p className="mt-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                <div className="mt-2 inline-flex items-center rounded-lg bg-emerald-600/10 px-2.5 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200">
                   Suggested Budget: ৳
                   {result.estimatedPriceBdt.suggestedBudget.toLocaleString()}
-                </p>
+                </div>
                 {result.estimatedPriceBdt.note && (
-                  <p className="mt-1.5 text-[11px] text-slate-600 dark:text-slate-300">
+                  <p className="mt-2.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                     {result.estimatedPriceBdt.note}
                   </p>
                 )}
@@ -554,61 +825,81 @@ export default function SnapDiagnose({
             </div>
 
             {/* DIY Tips & Questions */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {result.diyTips.length > 0 && (
-                <div className="space-y-2">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Safe
-                    Preliminary Checks
-                  </h4>
-                  <ul className="space-y-1.5 text-sm text-slate-700 dark:text-slate-300">
-                    {result.diyTips.map((tip, idx) => (
-                      <li key={idx} className="flex items-start gap-2">
-                        <span className="text-emerald-600 font-bold">•</span>
-                        <span>{tip}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+            {(result.diyTips.length > 0 ||
+              result.questionsForTechnician.length > 0) && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {result.diyTips.length > 0 && (
+                  <div className="rounded-xl border border-emerald-100 bg-emerald-50/40 p-4 space-y-2.5 dark:border-emerald-900/50 dark:bg-emerald-950/20">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Safe
+                      Preliminary Checks
+                    </h4>
+                    <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-300">
+                      {result.diyTips.map((tip, idx) => (
+                        <li key={idx} className="flex items-start gap-2">
+                          <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[11px] font-bold text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300">
+                            {idx + 1}
+                          </span>
+                          <span>{tip}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
 
-              {result.questionsForTechnician.length > 0 && (
-                <div className="space-y-2">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                    <HelpCircle className="w-4 h-4 text-blue-600" /> Questions
-                    to Ask the Technician
-                  </h4>
-                  <ul className="space-y-1.5 text-sm text-slate-700 dark:text-slate-300">
-                    {result.questionsForTechnician.map((q, idx) => (
-                      <li key={idx} className="flex items-start gap-2">
-                        <span className="text-blue-600 font-bold">•</span>
-                        <span>{q}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
+                {result.questionsForTechnician.length > 0 && (
+                  <div className="rounded-xl border border-blue-100 bg-blue-50/40 p-4 space-y-2.5 dark:border-blue-900/50 dark:bg-blue-950/20">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-blue-800 dark:text-blue-300 flex items-center gap-1.5">
+                      <HelpCircle className="w-4 h-4 text-blue-600" /> Questions
+                      to Ask the Technician
+                    </h4>
+                    <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-300">
+                      {result.questionsForTechnician.map((q, idx) => (
+                        <li key={idx} className="flex items-start gap-2">
+                          <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-100 text-[11px] font-bold text-blue-700 dark:bg-blue-900/60 dark:text-blue-300">
+                            ?
+                          </span>
+                          <span>{q}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
 
-            {/* One-Click Post as Job Request */}
+            {/* Action Bar (Guest Login Preserve OR One-Click Post as Job Request) */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-blue-200 bg-blue-50/70 p-4 dark:border-blue-800 dark:bg-blue-950/40">
               <div>
                 <p className="text-sm font-bold text-slate-900 dark:text-white">
-                  Want nearby technicians to apply with quotes?
+                  {user?.id
+                    ? "Want nearby technicians to apply with quotes?"
+                    : "Ready to book or post this diagnosis?"}
                 </p>
                 <p className="text-xs text-slate-600 dark:text-slate-300">
-                  Pre-fills title, diagnosis summary, category, and ৳
-                  {result.estimatedPriceBdt.suggestedBudget.toLocaleString()}{" "}
-                  suggested budget in your Task form.
+                  {user?.id
+                    ? `Pre-fills title, diagnosis summary, category, and ৳${result.estimatedPriceBdt.suggestedBudget.toLocaleString()} suggested budget in your Task form.`
+                    : "Sign in to keep all your AI diagnosis results ready, book a matching service, or post a pre-filled Job Request."}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={handlePostAsJobRequest}
-                className="inline-flex items-center justify-center gap-2 shrink-0 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 transition cursor-pointer"
-              >
-                <ClipboardPlus className="w-4 h-4" /> Post as Job Request
-              </button>
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                {!user?.id && !onPostAsJobRequest && (
+                  <button
+                    type="button"
+                    onClick={handleLoginToContinue}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-blue-300 bg-white px-4 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-50 transition cursor-pointer dark:border-blue-700 dark:bg-slate-900 dark:text-blue-300 dark:hover:bg-slate-800"
+                  >
+                    <LogIn className="w-4 h-4" /> Log in &amp; Keep Diagnosis
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={handlePostAsJobRequest}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 transition cursor-pointer"
+                >
+                  <ClipboardPlus className="w-4 h-4" /> Post as Job Request
+                </button>
+              </div>
             </div>
           </div>
 

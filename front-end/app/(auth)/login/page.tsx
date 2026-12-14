@@ -8,6 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { FiEye, FiEyeOff, FiLock, FiMail, FiArrowRight } from "react-icons/fi";
 import { loginUser, getMe } from "@/service/auth";
+import { hasPendingDiagnosisState } from "@/lib/diagnosisDraft";
 import { toastTypes } from "@/app/constant";
 import { showToast } from "@/components/toast/toast";
 
@@ -46,6 +47,13 @@ export default function LoginPage() {
         const redirectTo = params?.get("redirect");
         if (redirectTo && redirectTo.startsWith("/") && !redirectTo.startsWith("//")) {
           router.push(redirectTo);
+          router.refresh();
+          return;
+        }
+
+        if (hasPendingDiagnosisState()) {
+          router.push("/diagnose");
+          router.refresh();
           return;
         }
 

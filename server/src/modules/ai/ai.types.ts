@@ -2,8 +2,25 @@ import { z } from "zod";
 
 export const UrgencyLevelSchema = z.enum(["LOW", "MEDIUM", "HIGH", "EMERGENCY"]);
 export const ComplexityLevelSchema = z.enum(["SIMPLE", "MODERATE", "COMPLEX"]);
+export const PhotoDetectionStatusSchema = z.enum([
+  "NO_PHOTO",
+  "MATCHED",
+  "MISMATCH",
+  "NOT_DETECTED",
+]);
+
+export const PhotoDetectionSchema = z.object({
+  status: PhotoDetectionStatusSchema,
+  detectedSubject: z.string().default(""),
+  message: z.string().default(""),
+});
 
 export const AiRawDiagnosisSchema = z.object({
+  photoDetection: PhotoDetectionSchema.default({
+    status: "NO_PHOTO",
+    detectedSubject: "",
+    message: "",
+  }),
   diagnosisTitle: z.string().min(3).max(120),
   likelyRootCause: z.string().min(5),
   detailedSummary: z.string().min(5),

@@ -49,11 +49,47 @@ const diagnoseIssue = async (input: DiagnoseInput) => {
     input.location,
   );
 
-  // Resolve & verify category ID against DB records
-  let matchedCategory = categories.find(
-    (c) => c.id === diagnosis.recommendedCategoryId,
+  // Normalize photo detection status against actual uploaded image count
+  const rawPhotoDetection = diagnosis.photoDetection;
+  const photoDetection = !hasImages
+    ? {
+        status: "NO_PHOTO" as const,
+        detectedSubject: "",
+        message: "",
+      }
+    : rawPhotoDetection.status === "NO_PHOTO"
+      ? {
+          status: "NOT_DETECTED" as const,
+          detectedSubject:
+            rawPhotoDetection.detectedSubject ||
+            "Unrecognized or non-matching image",
+          message:
+            rawPhotoDetection.message ||
+            "The uploaded photo could not be detected as a matching home repair issue.",
+        }
+      : {
+          status: rawPhotoDetection.status,
+          detectedSubject: rawPhotoDetection.detectedSubject.trim(),
+          message:
+            rawPhotoDetection.message.trim() ||
+            (rawPhotoDetection.status === "MATCHED"
+              ? "Repair issue detected in the uploaded photo."
+              : "Uploaded photo was not detected as matching a home repair issue."),
+        };
+
+  // When only photo(s) were uploaded (no description) and no repair issue was detected,
+  // avoid returning a fabricated repair diagnosis or unrelated service listings.
+  const hasDiagnosis = !(
+    hasImages &&
+    !hasDescription &&
+    photoDetection.status !== "MATCHED"
   );
-  if (!matchedCategory && diagnosis.recommendedCategoryName) {
+
+  // Resolve & verify category ID against DB records
+  let matchedCategory = hasDiagnosis
+    ? categories.find((c) => c.id === diagnosis.recommendedCategoryId)
+    : undefined;
+  if (hasDiagnosis && !matchedCategory && diagnosis.recommendedCategoryName) {
     const targetName = diagnosis.recommendedCategoryName.toLowerCase();
     matchedCategory =
       categories.find((c) => c.name.toLowerCase() === targetName) ||
@@ -65,46 +101,55 @@ const diagnoseIssue = async (input: DiagnoseInput) => {
   }
 
   // Find matching active services (prioritizing recommended category + keywords)
-  const keywords = (diagnosis.searchKeywords || [])
-    .map((k) => k.trim())
-    .filter((k) => k.length >= 2)
-    .slice(0, 5);
+  const keywords = hasDiagnosis
+    ? (diagnosis.searchKeywords || [])
+        .map((k) => k.trim())
+        .filter((k) => k.length >= 2)
+        .slice(0, 5)
+    : [];
 
   const keywordOrFilters = keywords.flatMap((kw) => [
     { title: { contains: kw, mode: "insensitive" as const } },
     { description: { contains: kw, mode: "insensitive" as const } },
   ]);
 
-  let matchingServices = await prisma.service.findMany({
-    where: {
-      status: true,
-      ...(matchedCategory
-        ? { categoryId: matchedCategory.id }
-        : keywordOrFilters.length > 0
-          ? { OR: keywordOrFilters }
-          : {}),
-    },
-    take: 6,
-    orderBy: { createdAt: "desc" },
-    include: {
-      category: { select: { id: true, name: true } },
-      technician: {
-        select: {
-          id: true,
-          experience: true,
-          completedJobs: true,
-          hourlyRate: true,
-          isAvailable: true,
-          user: {
-            select: { id: true, name: true, address: true, imageUrl: true },
-          },
+  const serviceInclude = {
+    category: { select: { id: true, name: true } },
+    technician: {
+      select: {
+        id: true,
+        experience: true,
+        completedJobs: true,
+        hourlyRate: true,
+        isAvailable: true,
+        user: {
+          select: { id: true, name: true, address: true, imageUrl: true },
         },
       },
     },
-  });
+  };
+
+  let matchingServices =
+    hasDiagnosis && (matchedCategory || keywordOrFilters.length > 0)
+      ? await prisma.service.findMany({
+          where: {
+            status: true,
+            ...(matchedCategory
+              ? { categoryId: matchedCategory.id }
+              : { OR: keywordOrFilters }),
+          },
+          take: 6,
+          orderBy: { createdAt: "desc" },
+          include: serviceInclude,
+        })
+      : [];
 
   // If category had no direct services yet, fallback to keyword matches across all categories
-  if (matchingServices.length === 0 && keywordOrFilters.length > 0) {
+  if (
+    hasDiagnosis &&
+    matchingServices.length === 0 &&
+    keywordOrFilters.length > 0
+  ) {
     matchingServices = await prisma.service.findMany({
       where: {
         status: true,
@@ -112,38 +157,35 @@ const diagnoseIssue = async (input: DiagnoseInput) => {
       },
       take: 6,
       orderBy: { createdAt: "desc" },
-      include: {
-        category: { select: { id: true, name: true } },
-        technician: {
-          select: {
-            id: true,
-            experience: true,
-            completedJobs: true,
-            hourlyRate: true,
-            isAvailable: true,
-            user: {
-              select: { id: true, name: true, address: true, imageUrl: true },
-            },
-          },
-        },
-      },
+      include: serviceInclude,
     });
   }
 
   // Normalize BDT price range cleanly
-  const minPrice = Math.max(0, Math.round(diagnosis.estimatedPriceBdt.min));
-  const maxPrice = Math.max(minPrice, Math.round(diagnosis.estimatedPriceBdt.max));
-  const suggestedBudget = Math.min(
-    maxPrice,
-    Math.max(minPrice, Math.round(diagnosis.estimatedPriceBdt.suggestedBudget)),
-  );
+  const minPrice = hasDiagnosis
+    ? Math.max(0, Math.round(diagnosis.estimatedPriceBdt.min))
+    : 0;
+  const maxPrice = hasDiagnosis
+    ? Math.max(minPrice, Math.round(diagnosis.estimatedPriceBdt.max))
+    : 0;
+  const suggestedBudget = hasDiagnosis
+    ? Math.min(
+        maxPrice,
+        Math.max(
+          minPrice,
+          Math.round(diagnosis.estimatedPriceBdt.suggestedBudget),
+        ),
+      )
+    : 0;
 
   return {
+    hasDiagnosis,
+    photoDetection,
     diagnosisTitle: diagnosis.diagnosisTitle,
     likelyRootCause: diagnosis.likelyRootCause,
     detailedSummary: diagnosis.detailedSummary,
     urgency: diagnosis.urgency,
-    safetyAlerts: diagnosis.safetyAlerts,
+    safetyAlerts: hasDiagnosis ? diagnosis.safetyAlerts : [],
     complexity: diagnosis.complexity,
     estimatedPriceBdt: {
       min: minPrice,
@@ -153,12 +195,16 @@ const diagnoseIssue = async (input: DiagnoseInput) => {
     },
     recommendedCategory: {
       id: matchedCategory?.id ?? null,
-      name: matchedCategory?.name ?? diagnosis.recommendedCategoryName,
-      confidence: diagnosis.categoryConfidence,
+      name: hasDiagnosis
+        ? matchedCategory?.name ?? diagnosis.recommendedCategoryName
+        : "Not Detected",
+      confidence: hasDiagnosis ? diagnosis.categoryConfidence : 0,
     },
     matchingServices,
-    diyTips: diagnosis.diyTips,
-    questionsForTechnician: diagnosis.questionsForTechnician,
+    diyTips: hasDiagnosis ? diagnosis.diyTips : [],
+    questionsForTechnician: hasDiagnosis
+      ? diagnosis.questionsForTechnician
+      : [],
     providerUsed,
     analyzedImageCount: input.images.length,
   };

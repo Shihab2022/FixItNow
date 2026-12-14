@@ -1,6 +1,20 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+export type PhotoDetectionStatus =
+  | "NO_PHOTO"
+  | "MATCHED"
+  | "MISMATCH"
+  | "NOT_DETECTED";
+
+export interface PhotoDetectionInfo {
+  status: PhotoDetectionStatus;
+  detectedSubject: string;
+  message: string;
+}
+
 export interface DiagnosisResult {
+  hasDiagnosis?: boolean;
+  photoDetection?: PhotoDetectionInfo;
   diagnosisTitle: string;
   likelyRootCause: string;
   detailedSummary: string;
