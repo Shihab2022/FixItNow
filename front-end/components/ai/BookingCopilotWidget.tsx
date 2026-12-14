@@ -235,15 +235,20 @@ export default function BookingCopilotWidget() {
     setIsLoading(false);
 
     if (!res.success || !res.data?.data) {
+      const rawMsg = res.message || "";
+      const friendlyError =
+        rawMsg.includes("404") || rawMsg.includes("no longer available")
+          ? "NearFix AI Copilot is temporarily unavailable due to an AI model update. Please try again shortly or browse Services and Live Map directly."
+          : rawMsg ||
+            "Sorry, I couldn't reach the NearFix Copilot right now. Please try again in a moment.";
+
       setMessages((prev) => [
         ...prev,
         {
           id: `err-${msgCounterRef.current++}`,
           role: "assistant",
           isError: true,
-          content:
-            res.message ||
-            "Sorry, I couldn't reach the NearFix Copilot right now. Please try again in a moment.",
+          content: friendlyError,
         },
       ]);
       return;
@@ -372,10 +377,30 @@ export default function BookingCopilotWidget() {
                     >
                       {isUser ? (
                         <p className="leading-relaxed">{msg.content}</p>
+                      ) : msg.isError ? (
+                        <div className="space-y-2.5">
+                          <p className="leading-relaxed font-medium">
+                            {msg.content}
+                          </p>
+                          <div className="flex flex-wrap gap-1.5">
+                            <Link
+                              href="/services"
+                              className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-rose-800 hover:bg-rose-100 transition dark:border-rose-800 dark:bg-slate-900 dark:text-rose-200"
+                            >
+                              Browse Services
+                            </Link>
+                            <Link
+                              href="/map"
+                              className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-rose-800 hover:bg-rose-100 transition dark:border-rose-800 dark:bg-slate-900 dark:text-rose-200"
+                            >
+                              Open Live Map
+                            </Link>
+                          </div>
+                        </div>
                       ) : (
                         <div className="space-y-2">
                           <FormattedReply text={msg.content} />
-                          {!msg.isError && msg.id !== "welcome" && (
+                          {msg.id !== "welcome" && (
                             <TranslateButton
                               text={msg.content}
                               context="general"

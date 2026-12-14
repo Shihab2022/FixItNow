@@ -488,8 +488,12 @@ const callGeminiJson = async <T>(prompt: string): Promise<T | null> => {
 
   const candidates = Array.from(
     new Set([
-      config.ai.gemini_model || "gemini-2.5-flash",
+      "gemini-3.5-flash-lite",
+      "gemini-flash-lite-latest",
+      "gemini-flash-latest",
+      config.ai.gemini_model || "gemini-flash-lite-latest",
       "gemini-2.5-flash-lite",
+      "gemini-2.5-flash",
       "gemini-2.0-flash",
     ]),
   );

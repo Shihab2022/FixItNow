@@ -132,14 +132,18 @@ const discoverGeminiModels = async (apiKey: string): Promise<string[]> => {
       )
       .map((m) => m.name.replace(/^models\//, ""));
 
-    // Prefer flash models first (fast & free-tier friendly)
+    // Prefer latest flash models first (fast & free-tier friendly)
     usable.sort((a, b) => {
       const score = (name: string) => {
-        if (name.includes("2.5-flash") && !name.includes("lite")) return 0;
-        if (name.includes("2.5-flash")) return 1;
-        if (name.includes("2.0-flash") && !name.includes("lite")) return 2;
-        if (name.includes("flash")) return 3;
-        return 4;
+        if (name.includes("3.5-flash-lite")) return 0;
+        if (name.includes("flash-lite-latest")) return 1;
+        if (name.includes("flash-latest")) return 2;
+        if (name.includes("3.5-flash")) return 3;
+        if (name.includes("2.5-flash-lite")) return 4;
+        if (name.includes("2.5-flash")) return 5;
+        if (name.includes("2.0-flash")) return 6;
+        if (name.includes("flash")) return 7;
+        return 8;
       };
       return score(a) - score(b);
     });
@@ -203,12 +207,15 @@ export const runGeminiDiagnosis = async (
     description,
     location,
   );
-  const primaryModel = config.ai.gemini_model || "gemini-2.5-flash";
+  const primaryModel = config.ai.gemini_model || "gemini-flash-lite-latest";
   const initialCandidates = Array.from(
     new Set([
+      "gemini-3.5-flash-lite",
+      "gemini-flash-lite-latest",
+      "gemini-flash-latest",
       primaryModel,
-      "gemini-2.5-flash",
       "gemini-2.5-flash-lite",
+      "gemini-2.5-flash",
       "gemini-2.0-flash",
       "gemini-2.0-flash-lite",
     ]),
@@ -285,11 +292,13 @@ export const runGeminiDiagnosis = async (
     if (secondAttempt) return secondAttempt;
   }
 
-  const summary = errors[0] || "All Gemini models failed";
   console.error("[AI Diagnose] Gemini failed across models:", errors);
 
-  throw new ApiError(
-    httpStatus.BAD_GATEWAY,
-    `Gemini diagnosis failed (${summary}). Please try again shortly.`,
-  );
+  const friendlyMessage = errors.some((e) => e.includes("(429)"))
+    ? "AI diagnosis is busy due to rate limits. Please wait a few seconds and try again."
+    : errors.every((e) => e.includes("(404)"))
+      ? "The configured AI model is currently unavailable on this API key. Please try again later."
+      : "AI diagnosis is temporarily unavailable right now. Please try again shortly.";
+
+  throw new ApiError(httpStatus.BAD_GATEWAY, friendlyMessage);
 };

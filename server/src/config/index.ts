@@ -65,6 +65,6 @@ export default {
   },
   ai: {
     gemini_api_key: process.env.GEMINI_API_KEY,
-    gemini_model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+    gemini_model: process.env.GEMINI_MODEL || 'gemini-flash-lite-latest',
   },
 };
