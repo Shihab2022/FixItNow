@@ -3,6 +3,7 @@ import { ServicesTechniciansService } from "../servicesTechnicians/servicesTechn
 import { MapService } from "../map/map.service";
 import { BookingsService } from "../bookings/bookings.services";
 import { parseTimeToMinutes } from "../../utils/bookingTime";
+import { expandBilingualSearchTokens } from "./bilingual.service";
 import { retrieveKnowledgeDocs, RetrievedKnowledgeChunk } from "./rag.knowledge";
 
 export interface CopilotServiceCard {
@@ -164,33 +165,45 @@ const resolveCategoryId = async (
   );
   if (exactName) return { id: exactName.id, name: exactName.name };
 
-  // Handle common role nouns -> category names (e.g., electrician -> Electrical)
-  const stem = needle.replace(/(ician|er|ing|s)$/i, "");
-  const fuzzy = categories.find((c: any) => {
-    const name = c.name.toLowerCase();
-    return (
-      name.includes(needle) ||
-      needle.includes(name) ||
-      (stem.length >= 4 && name.includes(stem))
-    );
-  });
-  return fuzzy ? { id: fuzzy.id, name: fuzzy.name } : null;
+  // Handle common role nouns and Bangla/Banglish terms -> category names
+  const expanded = expandBilingualSearchTokens(needle);
+  for (const term of expanded) {
+    const t = term.toLowerCase();
+    const stem = t.replace(/(ician|er|ing|s)$/i, "");
+    const fuzzy = categories.find((c: any) => {
+      const name = c.name.toLowerCase();
+      return (
+        name.includes(t) ||
+        t.includes(name) ||
+        (stem.length >= 3 && name.includes(stem))
+      );
+    });
+    if (fuzzy) return { id: fuzzy.id, name: fuzzy.name };
+  }
+  return null;
 };
 
 const geocodeBangladeshArea = async (
   locationName?: string,
 ): Promise<{ latitude: number; longitude: number; label: string } | null> => {
   if (!locationName?.trim()) return null;
-  const key = locationName.trim().toLowerCase();
+  const candidates = expandBilingualSearchTokens(locationName).map((t) =>
+    t.toLowerCase(),
+  );
 
-  if (BD_AREA_COORDS[key]) {
-    const hit = BD_AREA_COORDS[key]!;
-    return { latitude: hit.lat, longitude: hit.lng, label: hit.label };
-  }
-
-  for (const [k, coords] of Object.entries(BD_AREA_COORDS)) {
-    if (key.includes(k) || k.includes(key)) {
-      return { latitude: coords.lat, longitude: coords.lng, label: coords.label };
+  for (const key of candidates) {
+    if (BD_AREA_COORDS[key]) {
+      const hit = BD_AREA_COORDS[key]!;
+      return { latitude: hit.lat, longitude: hit.lng, label: hit.label };
+    }
+    for (const [k, coords] of Object.entries(BD_AREA_COORDS)) {
+      if (key.includes(k) || k.includes(key)) {
+        return {
+          latitude: coords.lat,
+          longitude: coords.lng,
+          label: coords.label,
+        };
+      }
     }
   }
 

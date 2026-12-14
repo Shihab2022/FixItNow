@@ -6,7 +6,17 @@ import ApiError from "../../helpars/ApiError";
 import config from "../../config";
 import { verifyJwtToken } from "../../helpars/jwtHelpers";
 import { AiService } from "./ai.service";
-import { CopilotChatRequestSchema } from "./ai.types";
+import {
+  BilingualJobAssistSchema,
+  BilingualNormalizeSchema,
+  BilingualTranslateSchema,
+  CopilotChatRequestSchema,
+} from "./ai.types";
+import {
+  assistJobRequestText,
+  normalizeSearchQuery,
+  translateTextOnDemand,
+} from "./bilingual.service";
 import { upload } from "../uploads/multer";
 
 /** Multer middleware accepting up to 3 problem photos under field name `images` */
@@ -84,8 +94,69 @@ const chatWithCopilot = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const normalizeBilingualQuery = catchAsync(
+  async (req: Request, res: Response) => {
+    const parsed = BilingualNormalizeSchema.safeParse(req.body);
+    if (!parsed.success) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        parsed.error.issues[0]?.message || "Invalid query payload",
+      );
+    }
+
+    const result = await normalizeSearchQuery(parsed.data.query);
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: "Query normalized successfully",
+      data: result,
+    });
+  },
+);
+
+const assistBilingualJob = catchAsync(async (req: Request, res: Response) => {
+  const parsed = BilingualJobAssistSchema.safeParse(req.body);
+  if (!parsed.success) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      parsed.error.issues[0]?.message || "Invalid job description payload",
+    );
+  }
+
+  const result = await assistJobRequestText(parsed.data.text);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Job request draft generated successfully",
+    data: result,
+  });
+});
+
+const translateBilingualText = catchAsync(
+  async (req: Request, res: Response) => {
+    const parsed = BilingualTranslateSchema.safeParse(req.body);
+    if (!parsed.success) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        parsed.error.issues[0]?.message || "Invalid translation payload",
+      );
+    }
+
+    const result = await translateTextOnDemand(parsed.data);
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: "Text translated successfully",
+      data: result,
+    });
+  },
+);
+
 export const AiController = {
   getStatus,
   diagnoseIssue,
   chatWithCopilot,
+  normalizeBilingualQuery,
+  assistBilingualJob,
+  translateBilingualText,
 };

@@ -80,3 +80,19 @@ export const CopilotChatRequestSchema = z.object({
 });
 
 export type CopilotChatRequest = z.infer<typeof CopilotChatRequestSchema>;
+
+export const BilingualNormalizeSchema = z.object({
+  query: z.string().trim().min(1, "Search query is required.").max(500),
+});
+
+export const BilingualJobAssistSchema = z.object({
+  text: z.string().trim().min(3, "Please describe the problem.").max(2000),
+});
+
+export const BilingualTranslateSchema = z.object({
+  text: z.string().trim().min(1, "Text to translate is required.").max(3000),
+  targetLanguage: z.enum(["en", "bn", "banglish"]).default("en"),
+  context: z
+    .enum(["review", "note", "bio", "service", "task", "general"])
+    .optional(),
+});

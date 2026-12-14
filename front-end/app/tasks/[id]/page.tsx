@@ -20,6 +20,7 @@ import {
 } from "@/service/map";
 import { showToast } from "@/components/toast/toast";
 import { toastTypes } from "@/app/constant";
+import TranslateButton from "@/components/ai/TranslateButton";
 
 export default function TaskDetailPage() {
   const params = useParams();
@@ -139,6 +140,7 @@ export default function TaskDetailPage() {
           </div>
 
           <p className="text-slate-600 leading-relaxed">{task.description}</p>
+          <TranslateButton text={task.description} context="task" />
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="flex items-center gap-2 text-sm text-slate-600 bg-slate-50 rounded-xl px-4 py-3">
               <MapPin className="w-4 h-4 text-blue-500" />
@@ -224,9 +226,12 @@ export default function TaskDetailPage() {
                         : "N/A"}
                     </p>
                     {app.message && (
-                      <p className="text-xs text-slate-500 mt-1 italic">
-                        &ldquo;{app.message}&rdquo;
-                      </p>
+                      <div className="mt-1 space-y-1.5">
+                        <p className="text-xs text-slate-500 italic">
+                          &ldquo;{app.message}&rdquo;
+                        </p>
+                        <TranslateButton text={app.message} context="note" />
+                      </div>
                     )}
                   </div>
                 </div>

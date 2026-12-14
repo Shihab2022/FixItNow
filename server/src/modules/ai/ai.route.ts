@@ -12,5 +12,20 @@ router.post(
   AiController.diagnoseIssue,
 );
 router.post("/chat", aiChatLimiter, AiController.chatWithCopilot);
+router.post(
+  "/bilingual/normalize",
+  aiLimiter,
+  AiController.normalizeBilingualQuery,
+);
+router.post(
+  "/bilingual/job-assist",
+  aiLimiter,
+  AiController.assistBilingualJob,
+);
+router.post(
+  "/bilingual/translate",
+  aiLimiter,
+  AiController.translateBilingualText,
+);
 
 export const AiRouter = router;

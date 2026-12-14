@@ -253,3 +253,141 @@ export const diagnoseProblem = async (formData: FormData) => {
     };
   }
 };
+
+export type DetectedLanguage = "bn" | "banglish" | "en";
+export type TargetTranslationLanguage = "en" | "bn" | "banglish";
+
+export interface BilingualNormalizedQuery {
+  detectedLanguage: DetectedLanguage;
+  originalQuery: string;
+  normalizedEnglishQuery: string;
+  englishSummary: string;
+  keywords: string[];
+  recommendedCategory: {
+    id: string | null;
+    name: string | null;
+  };
+  extractedLocation: string | null;
+  coordinates: {
+    latitude: number;
+    longitude: number;
+    label: string;
+  } | null;
+  maxPriceBdt: number | null;
+  usedAi: boolean;
+}
+
+export interface BilingualJobAssistResult {
+  detectedLanguage: DetectedLanguage;
+  title: string;
+  description: string;
+  banglaTranslation: string;
+  categoryId: string | null;
+  categoryName: string | null;
+  suggestedBudgetBdt: number | null;
+  extractedLocation: string | null;
+  coordinates: {
+    latitude: number;
+    longitude: number;
+    label: string;
+  } | null;
+  usedAi: boolean;
+}
+
+export interface BilingualTranslationResult {
+  sourceLanguage: DetectedLanguage;
+  targetLanguage: TargetTranslationLanguage;
+  translatedText: string;
+  usedAi: boolean;
+}
+
+export const normalizeBilingualQuery = async (query: string) => {
+  const baseUrl = getApiBaseUrl();
+  try {
+    const response = await fetch(`${baseUrl}ai/bilingual/normalize`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query }),
+      credentials: "include",
+    });
+    const resData = await response.json().catch(() => null);
+    return {
+      success: response.ok && resData?.success !== false,
+      status: response.status,
+      data: resData as {
+        success: boolean;
+        message: string;
+        data: BilingualNormalizedQuery;
+      },
+      message: resData?.message,
+    };
+  } catch (err: any) {
+    return {
+      success: false,
+      status: 500,
+      message: err?.message || "Could not normalize query.",
+    };
+  }
+};
+
+export const assistBilingualJobRequest = async (text: string) => {
+  const baseUrl = getApiBaseUrl();
+  try {
+    const response = await fetch(`${baseUrl}ai/bilingual/job-assist`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+      credentials: "include",
+    });
+    const resData = await response.json().catch(() => null);
+    return {
+      success: response.ok && resData?.success !== false,
+      status: response.status,
+      data: resData as {
+        success: boolean;
+        message: string;
+        data: BilingualJobAssistResult;
+      },
+      message: resData?.message,
+    };
+  } catch (err: any) {
+    return {
+      success: false,
+      status: 500,
+      message: err?.message || "Could not structure job request.",
+    };
+  }
+};
+
+export const translateBilingualText = async (payload: {
+  text: string;
+  targetLanguage: TargetTranslationLanguage;
+  context?: "review" | "note" | "bio" | "service" | "task" | "general";
+}) => {
+  const baseUrl = getApiBaseUrl();
+  try {
+    const response = await fetch(`${baseUrl}ai/bilingual/translate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      credentials: "include",
+    });
+    const resData = await response.json().catch(() => null);
+    return {
+      success: response.ok && resData?.success !== false,
+      status: response.status,
+      data: resData as {
+        success: boolean;
+        message: string;
+        data: BilingualTranslationResult;
+      },
+      message: resData?.message,
+    };
+  } catch (err: any) {
+    return {
+      success: false,
+      status: 500,
+      message: err?.message || "Could not translate text.",
+    };
+  }
+};

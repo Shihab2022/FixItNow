@@ -27,6 +27,7 @@ import { getSingleBookingApi } from "@/service/publicApi";
 import { createPayment } from "@/service/payment";
 import { handleDownloadReceipt } from "@/utils/downPaymentReceipt";
 import { formatBookingDataForPdf } from "@/utils/formatData";
+import TranslateButton from "@/components/ai/TranslateButton";
 
 // Interface reflecting your JSON structure
 interface BookingDetails {
@@ -329,6 +330,11 @@ export default function BookingDetailPage() {
                     <p className="text-sm text-slate-600 italic bg-amber-50/50 border border-amber-100 p-3 rounded-xl mt-1">
                       {`"${booking.notes}"`}
                     </p>
+                    <TranslateButton
+                      text={booking.notes}
+                      context="note"
+                      className="mt-2"
+                    />
                   </div>
                 </div>
               )}
@@ -368,9 +374,12 @@ export default function BookingDetailPage() {
                   </div>
 
                   {technician?.bio && (
-                    <p className="text-xs text-slate-600 line-clamp-2">
-                      {technician.bio}
-                    </p>
+                    <div className="space-y-1.5">
+                      <p className="text-xs text-slate-600 line-clamp-2">
+                        {technician.bio}
+                      </p>
+                      <TranslateButton text={technician.bio} context="bio" />
+                    </div>
                   )}
 
                   {technician?.skills && technician.skills.length > 0 && (

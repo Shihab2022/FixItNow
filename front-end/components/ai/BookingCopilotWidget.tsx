@@ -28,6 +28,7 @@ import {
   CopilotSourceRef,
   CopilotTechnicianCard,
 } from "@/service/ai";
+import TranslateButton from "@/components/ai/TranslateButton";
 
 interface ChatMessage {
   id: string;
@@ -44,17 +45,17 @@ const ALLOWED_ROUTES = new Set(["/", "/services", "/map"]);
 const STORAGE_KEY = "nearfix-copilot-messages-v1";
 
 const STARTER_PROMPTS = [
+  "AC thanda hocche na, Dhanmondi te technician lagbe",
   "I need an electrician in Mirpur tomorrow after 4 PM under 1500 BDT",
   "How does auto-cancellation or refund work?",
   "Find nearby AC repair technicians available right now",
-  "What is the cancellation deadline before a booking starts?",
 ];
 
 const WELCOME_MESSAGE: ChatMessage = {
   id: "welcome",
   role: "assistant",
   content:
-    "Hi! I'm your **NearFix Booking & Support Copilot**. Ask me to find live services, nearby technicians, and free time slots (e.g., *\"electrician in Mirpur tomorrow after 4 PM under 1500 BDT\"*), or ask about cancellations, auto-cancel rules, and refunds.",
+    "Hi! I'm your **NearFix Bilingual Booking & Support Copilot**. Write in **English, বাংলা, or Banglish** (e.g., *\"AC thanda hocche na, Dhanmondi te technician lagbe\"*) to find live services, nearby technicians, and free time slots, or ask about cancellations and refunds.",
 };
 
 const TOOL_LABELS: Record<string, string> = {
@@ -372,7 +373,15 @@ export default function BookingCopilotWidget() {
                       {isUser ? (
                         <p className="leading-relaxed">{msg.content}</p>
                       ) : (
-                        <FormattedReply text={msg.content} />
+                        <div className="space-y-2">
+                          <FormattedReply text={msg.content} />
+                          {!msg.isError && msg.id !== "welcome" && (
+                            <TranslateButton
+                              text={msg.content}
+                              context="general"
+                            />
+                          )}
+                        </div>
                       )}
                     </div>
 
@@ -604,7 +613,7 @@ export default function BookingCopilotWidget() {
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder="Ask for a service, slot, or policy..."
+                  placeholder="Ask in English, বাংলা, or Banglish..."
                   maxLength={1500}
                   disabled={isLoading}
                   className="flex-1 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400"

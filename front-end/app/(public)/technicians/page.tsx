@@ -6,10 +6,22 @@ import { ShieldCheck, Star, Briefcase, Search, ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { getAllTechnicians } from "@/service/publicApi";
+import {
+  normalizeBilingualQuery,
+  type BilingualNormalizedQuery,
+} from "@/service/ai";
+import {
+  isLikelyBilingualOrNaturalQuery,
+  matchesBilingualSearch,
+} from "@/lib/bilingualSearch";
+import BilingualQueryBanner from "@/components/ai/BilingualQueryBanner";
 
 export default function AllTechniciansSection() {
   const [technicians, setTechnicians] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [bilingualLoading, setBilingualLoading] = useState(false);
+  const [aiNormalized, setAiNormalized] =
+    useState<BilingualNormalizedQuery | null>(null);
   const fetchTopRatedTechnicians = async () => {
     try {
       const response = await getAllTechnicians();
@@ -23,8 +35,45 @@ export default function AllTechniciansSection() {
   useEffect(() => {
     fetchTopRatedTechnicians();
   }, []);
-  const filteredCategories = technicians.filter((cat) =>
-    cat?.user?.name?.toLowerCase()?.includes(searchTerm?.toLowerCase()),
+
+  useEffect(() => {
+    const trimmed = searchTerm.trim();
+    if (!trimmed || !isLikelyBilingualOrNaturalQuery(trimmed)) {
+      setAiNormalized(null);
+      setBilingualLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      setBilingualLoading(true);
+      try {
+        const res = await normalizeBilingualQuery(trimmed);
+        if (!cancelled && res?.success && res?.data?.data) {
+          setAiNormalized(res.data.data);
+        }
+      } finally {
+        if (!cancelled) setBilingualLoading(false);
+      }
+    }, 450);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [searchTerm]);
+
+  const filteredCategories = technicians.filter((tech) =>
+    matchesBilingualSearch(
+      searchTerm,
+      [
+        tech?.user?.name,
+        tech?.user?.address,
+        tech?.bio,
+        Array.isArray(tech?.skills) ? tech.skills.join(" ") : "",
+      ],
+      aiNormalized,
+    ),
   );
   return (
     <section id="technicians" className="py-20">
@@ -48,17 +97,27 @@ export default function AllTechniciansSection() {
             </div>
 
             {/* Search Input */}
-            <div className="relative w-full md:w-80">
+            <div className="relative w-full md:w-96">
               <Search className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
               <input
                 type="text"
-                placeholder="Search technicians..."
+                placeholder="Search in English, বাংলা, or Banglish..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 py-2.5 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 transition"
               />
             </div>
           </div>
+
+          <BilingualQueryBanner
+            loading={bilingualLoading}
+            normalized={aiNormalized}
+            onClear={() => {
+              setSearchTerm("");
+              setAiNormalized(null);
+            }}
+            className="mt-4"
+          />
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">

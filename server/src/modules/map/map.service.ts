@@ -1,5 +1,6 @@
 import { prisma } from "../../lib/prisma";
 import { Role, JobRequestStatus } from "../../../generated/prisma/enums";
+import { expandBilingualSearchTokens } from "../ai/bilingual.service";
 
 const EARTH_RADIUS_KM = 6371;
 const toRad = (deg: number) => (deg * Math.PI) / 180;
@@ -101,10 +102,24 @@ const listNearbyTechnicians = async (query: NearQuery) => {
   }
 
   if (query.q) {
+    const terms = expandBilingualSearchTokens(query.q);
     where.OR = [
-      { bio: { contains: query.q, mode: "insensitive" } },
-      { user: { name: { contains: query.q, mode: "insensitive" } } },
-      { skills: { array_contains: [query.q] } },
+      ...terms.flatMap((term) => [
+        { bio: { contains: term, mode: "insensitive" } },
+        { user: { name: { contains: term, mode: "insensitive" } } },
+        { user: { address: { contains: term, mode: "insensitive" } } },
+        {
+          services: {
+            some: {
+              OR: [
+                { title: { contains: term, mode: "insensitive" } },
+                { category: { name: { contains: term, mode: "insensitive" } } },
+              ],
+            },
+          },
+        },
+      ]),
+      ...terms.map((term) => ({ skills: { array_contains: [term] } })),
     ];
   }
 

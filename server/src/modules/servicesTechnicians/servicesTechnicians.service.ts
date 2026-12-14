@@ -4,6 +4,7 @@ import { IAuthUser } from "../../types";
 import httpStatus from "http-status";
 import { CreateServiceSchema } from "../validation";
 import { prisma } from "../../lib/prisma";
+import { expandBilingualSearchTokens } from "../ai/bilingual.service";
 
 const getAllTechnicians = async (query: any) => {
   const {
@@ -24,19 +25,28 @@ const getAllTechnicians = async (query: any) => {
 
   const where: any = {};
 
-  // Search
+  // Search (supports English, Bangla, and Banglish terms)
   if (searchTerm) {
-    where.OR = [
+    const terms = expandBilingualSearchTokens(searchTerm);
+    where.OR = terms.flatMap((term) => [
       {
         bio: {
-          contains: searchTerm,
+          contains: term,
           mode: "insensitive",
         },
       },
       {
         user: {
           name: {
-            contains: searchTerm,
+            contains: term,
+            mode: "insensitive",
+          },
+        },
+      },
+      {
+        user: {
+          address: {
+            contains: term,
             mode: "insensitive",
           },
         },
@@ -44,12 +54,23 @@ const getAllTechnicians = async (query: any) => {
       {
         user: {
           email: {
-            contains: searchTerm,
+            contains: term,
             mode: "insensitive",
           },
         },
       },
-    ];
+      {
+        services: {
+          some: {
+            OR: [
+              { title: { contains: term, mode: "insensitive" } },
+              { description: { contains: term, mode: "insensitive" } },
+              { category: { name: { contains: term, mode: "insensitive" } } },
+            ],
+          },
+        },
+      },
+    ]);
   }
 
   // Hourly Rate
@@ -166,22 +187,37 @@ const getAllServices = async (query: any) => {
 
   const where: any = {};
 
-  // Search by title or description
+  // Search by title, description, location, or category (with Bangla/Banglish expansion)
   if (searchTerm) {
-    where.OR = [
+    const terms = expandBilingualSearchTokens(searchTerm);
+    where.OR = terms.flatMap((term) => [
       {
         title: {
-          contains: searchTerm,
+          contains: term,
           mode: "insensitive",
         },
       },
       {
         description: {
-          contains: searchTerm,
+          contains: term,
           mode: "insensitive",
         },
       },
-    ];
+      {
+        location: {
+          contains: term,
+          mode: "insensitive",
+        },
+      },
+      {
+        category: {
+          name: {
+            contains: term,
+            mode: "insensitive",
+          },
+        },
+      },
+    ]);
   }
 
   // Category Filter
@@ -309,6 +345,23 @@ const getTechnicianProfile = async (technicianId: string) => {
           emailVerified: true,
           createdAt: true,
           updatedAt: true,
+          reviewsReceived: {
+            orderBy: { createdAt: "desc" },
+            take: 20,
+            select: {
+              id: true,
+              rating: true,
+              comment: true,
+              createdAt: true,
+              customer: {
+                select: {
+                  id: true,
+                  name: true,
+                  imageUrl: true,
+                },
+              },
+            },
+          },
           // password is intentionally omitted
         },
       },

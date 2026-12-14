@@ -4,7 +4,8 @@
 import { toastTypes } from "@/app/constant";
 import { showToast } from "@/components/toast/toast";
 import { updateBookingStatus, getTechnicianBookings } from "@/service/technician";
-import { useState, useEffect } from "react";
+import { useState, Fragment, useEffect } from "react";
+import TranslateButton from "@/components/ai/TranslateButton";
 import {
   FiCheck,
   FiX,
@@ -261,8 +262,8 @@ export default function BookingsPage({ bookingsData }: any) {
                   "Address unavailable";
 
                 return (
+                  <Fragment key={booking.id}>
                   <tr
-                    key={booking.id}
                     className="group hover:bg-slate-50/50 transition-colors"
                   >
                     {/* Reference & Service */}
@@ -450,6 +451,33 @@ export default function BookingsPage({ bookingsData }: any) {
                       )}
                     </td>
                   </tr>
+                  {isExpanded && (
+                    <tr className="bg-slate-50/60">
+                      <td colSpan={7} className="px-6 py-4">
+                        <div className="space-y-2 text-xs text-slate-600">
+                          <p className="font-semibold text-slate-800">
+                            Customer Notes &amp; Instructions
+                          </p>
+                          {booking.notes ? (
+                            <>
+                              <p className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-700">
+                                {booking.notes}
+                              </p>
+                              <TranslateButton
+                                text={booking.notes}
+                                context="note"
+                              />
+                            </>
+                          ) : (
+                            <p className="italic text-slate-400">
+                              No extra notes provided by customer.
+                            </p>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                  </Fragment>
                 );
               })}
             </tbody>

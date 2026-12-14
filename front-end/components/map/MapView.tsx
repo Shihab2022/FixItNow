@@ -50,6 +50,11 @@ import {
 } from "@/service/map";
 import { showToast } from "@/components/toast/toast";
 import { toastTypes } from "@/app/constant";
+import {
+  normalizeBilingualQuery,
+  type BilingualNormalizedQuery,
+} from "@/service/ai";
+import { isLikelyBilingualOrNaturalQuery } from "@/lib/bilingualSearch";
 
 interface User {
   id: string;
@@ -398,6 +403,8 @@ export default function MapView({ user }: { user: User }) {
   const [selectedItem, setSelectedItem] = useState<any>(null);
   const [selectedUser, setSelectedUser] = useState<NearbyMapUser | null>(null);
   const [geocoding, setGeocoding] = useState(false);
+  const [bilingualMatch, setBilingualMatch] =
+    useState<BilingualNormalizedQuery | null>(null);
   const [mapStyleId, setMapStyleId] = useState<string>(() => {
     if (typeof window !== "undefined") {
       const saved = window.localStorage.getItem(STYLE_STORAGE_KEY);
@@ -541,9 +548,14 @@ export default function MapView({ user }: { user: User }) {
 
   // Debounce the search text so results only load once you stop typing.
   useEffect(() => {
-    const t = setTimeout(() => setDebouncedSearch(searchQuery.trim()), 400);
+    const t = setTimeout(() => {
+      const normalized = bilingualMatch?.keywords?.length
+        ? bilingualMatch.keywords[0]
+        : searchQuery.trim();
+      setDebouncedSearch(normalized);
+    }, 400);
     return () => clearTimeout(t);
-  }, [searchQuery]);
+  }, [searchQuery, bilingualMatch]);
 
   useEffect(() => {
     getAllCategories().then((res) => {
@@ -697,13 +709,28 @@ export default function MapView({ user }: { user: User }) {
     if (!value.trim()) {
       setSearchResults([]);
       setShowSuggestions(false);
+      setBilingualMatch(null);
       return;
     }
 
     searchTimerRef.current = setTimeout(async () => {
       setGeocoding(true);
       try {
-        const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(value)}&limit=5&countrycodes=bd&viewbox=88.01%2C26.63%2C92.68%2C20.74&bounded=1`;
+        let geocodeQuery = value;
+        if (isLikelyBilingualOrNaturalQuery(value)) {
+          const normRes = await normalizeBilingualQuery(value);
+          if (normRes?.success && normRes?.data?.data) {
+            const norm = normRes.data.data;
+            setBilingualMatch(norm);
+            if (norm.extractedLocation) {
+              geocodeQuery = norm.extractedLocation;
+            }
+          }
+        } else {
+          setBilingualMatch(null);
+        }
+
+        const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(geocodeQuery)}&limit=5&countrycodes=bd&viewbox=88.01%2C26.63%2C92.68%2C20.74&bounded=1`;
         const res = await fetch(url, {
           headers: { "Accept-Language": "en" },
         });
@@ -713,7 +740,7 @@ export default function MapView({ user }: { user: User }) {
           setShowSuggestions(true);
         } else {
           setSearchResults([]);
-          setShowSuggestions(false);
+          setShowSuggestions(Boolean(bilingualMatch));
         }
       } catch (err) {
         console.warn("Autocomplete geocoding failed:", err);
@@ -722,7 +749,37 @@ export default function MapView({ user }: { user: User }) {
       } finally {
         setGeocoding(false);
       }
-    }, 600);
+    }, 550);
+  };
+
+  /** Apply a normalized Bangla/Banglish query: fly to extracted area + set category/keyword filter */
+  const handleApplyBilingualMatch = async (norm: BilingualNormalizedQuery) => {
+    if (norm.recommendedCategory?.id) {
+      setSelectedCategory(norm.recommendedCategory.id);
+    } else if (norm.recommendedCategory?.name) {
+      const cat = categories.find(
+        (c) =>
+          c.name.toLowerCase() === norm.recommendedCategory.name!.toLowerCase(),
+      );
+      if (cat) setSelectedCategory(cat.id);
+    }
+
+    if (norm.keywords.length > 0) {
+      setDebouncedSearch(norm.keywords[0]);
+    }
+
+    if (norm.coordinates) {
+      const { latitude, longitude, label } = norm.coordinates;
+      flyTo(latitude, longitude, 13);
+      await saveNewLocation(latitude, longitude, label);
+      fitRadiusToView(latitude, longitude, radiusKm);
+    } else if (searchResults.length > 0) {
+      await handleSelectSuggestion(searchResults[0]);
+      return;
+    }
+
+    setShowSuggestions(false);
+    showToast(toastTypes.SUCCESS, `Applied: ${norm.englishSummary}`);
   };
 
   /** Called when the user clicks (or presses Enter on) a suggestion */
@@ -742,9 +799,16 @@ export default function MapView({ user }: { user: User }) {
   const handleSuggestionKeyDown = (
     e: React.KeyboardEvent<HTMLInputElement>,
   ) => {
-    if (e.key === "Enter" && searchResults.length > 0) {
-      e.preventDefault();
-      handleSelectSuggestion(searchResults[0]);
+    if (e.key === "Enter") {
+      if (bilingualMatch) {
+        e.preventDefault();
+        handleApplyBilingualMatch(bilingualMatch);
+        return;
+      }
+      if (searchResults.length > 0) {
+        e.preventDefault();
+        handleSelectSuggestion(searchResults[0]);
+      }
     }
     if (e.key === "Escape") {
       setShowSuggestions(false);
@@ -964,8 +1028,8 @@ export default function MapView({ user }: { user: User }) {
             value={searchQuery}
             placeholder={
               lastLocation?.address
-                ? `Last: ${lastLocation.address}`
-                : "Search location (e.g. Dhanmondi, Dhaka)..."
+                ? `Search area or issue (Bangla/Banglish/EN) · Last: ${lastLocation.address}`
+                : "Search area or issue in English, বাংলা, or Banglish..."
             }
             onChange={(e) => handleSearch(e.target.value)}
             onFocus={() => {
@@ -983,8 +1047,28 @@ export default function MapView({ user }: { user: User }) {
             <Loader2 className="absolute right-3.5 top-3 w-4 h-4 text-blue-500 animate-spin" />
           )}
 
-          {showSuggestions && searchResults.length > 0 && (
+          {showSuggestions && (searchResults.length > 0 || bilingualMatch) && (
             <div className="absolute left-0 right-0 top-full mt-1.5 max-h-80 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-2xl z-30">
+              {bilingualMatch && (
+                <button
+                  type="button"
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    handleApplyBilingualMatch(bilingualMatch);
+                  }}
+                  className="w-full flex items-start gap-2.5 px-3.5 py-2.5 text-left bg-blue-50/80 hover:bg-blue-100/80 border-b border-blue-100 transition-colors"
+                >
+                  <Search className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-blue-700">
+                      Bilingual Smart Match ({bilingualMatch.detectedLanguage.toUpperCase()})
+                    </p>
+                    <p className="text-xs font-medium text-slate-800 truncate">
+                      {bilingualMatch.englishSummary}
+                    </p>
+                  </div>
+                </button>
+              )}
               {searchResults.map((result, idx) => (
                 <button
                   key={`${result.place_id}-${idx}`}

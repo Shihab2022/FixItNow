@@ -6,6 +6,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { getAllServicesApi } from "@/service/publicApi";
 import {
+  normalizeBilingualQuery,
+  type BilingualNormalizedQuery,
+} from "@/service/ai";
+import {
+  isLikelyBilingualOrNaturalQuery,
+  matchesBilingualSearch,
+} from "@/lib/bilingualSearch";
+import BilingualQueryBanner from "@/components/ai/BilingualQueryBanner";
+import {
   Star,
   Search,
   ArrowLeft,
@@ -60,6 +69,9 @@ const getServiceImageUrl = (id: string) => {
 
 export default function ServicesPage() {
   const [searchQuery, setSearchQuery] = useState("");
+  const [bilingualLoading, setBilingualLoading] = useState(false);
+  const [aiNormalized, setAiNormalized] =
+    useState<BilingualNormalizedQuery | null>(null);
   const [services, setServices] = useState<BackendService[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [sortBy, setSortBy] = useState<"price-asc" | "price-desc" | "rating">(
@@ -81,26 +93,67 @@ export default function ServicesPage() {
   useEffect(() => {
     getAllServices();
   }, []);
+
+  useEffect(() => {
+    const trimmed = searchQuery.trim();
+    if (!trimmed || !isLikelyBilingualOrNaturalQuery(trimmed)) {
+      setAiNormalized(null);
+      setBilingualLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      setBilingualLoading(true);
+      try {
+        const res = await normalizeBilingualQuery(trimmed);
+        if (!cancelled && res?.success && res?.data?.data) {
+          setAiNormalized(res.data.data);
+        }
+      } finally {
+        if (!cancelled) setBilingualLoading(false);
+      }
+    }, 450);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [searchQuery]);
+
   // Extract unique categories dynamically from API response
   const categories = useMemo(() => {
     const list = services.map((s) => s.category?.name).filter(Boolean);
     return ["All", ...Array.from(new Set(list))];
   }, [services]);
 
-  // Filter and Sort Services
+  // Filter and Sort Services (supports English, Bangla & Banglish queries)
   const filteredServices = useMemo(() => {
     return services
       .filter((service) => {
-        const matchesSearch =
-          service.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          service.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          service.description.toLowerCase().includes(searchQuery.toLowerCase());
+        const matchesSearch = matchesBilingualSearch(
+          searchQuery,
+          [
+            service.title,
+            service.location,
+            service.description,
+            service.category?.name,
+            service.technician?.name,
+          ],
+          aiNormalized,
+        );
 
         const matchesCategory =
           selectedCategory === "All" ||
           service.category?.name === selectedCategory;
 
-        return matchesSearch && matchesCategory && service.status;
+        const matchesPrice =
+          !aiNormalized?.maxPriceBdt ||
+          service.price <= aiNormalized.maxPriceBdt;
+
+        return (
+          matchesSearch && matchesCategory && matchesPrice && service.status
+        );
       })
       .sort((a, b) => {
         if (sortBy === "price-asc") return a.price - b.price;
@@ -108,7 +161,7 @@ export default function ServicesPage() {
         if (sortBy === "rating") return (b.rating ?? 4.8) - (a.rating ?? 4.8);
         return 0;
       });
-  }, [services, searchQuery, selectedCategory, sortBy]);
+  }, [services, searchQuery, aiNormalized, selectedCategory, sortBy]);
 
   return (
     <div className="min-h-screen bg-slate-50/50 py-8">
@@ -141,7 +194,7 @@ export default function ServicesPage() {
             <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
-              placeholder="Search services by name, description, or location..."
+              placeholder="Search in English, বাংলা, or Banglish (e.g. 'AC thanda hocche na, Dhanmondi')..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full rounded-xl border border-slate-200 bg-slate-50/50 pl-10 pr-4 py-2.5 text-xs text-slate-900 placeholder-slate-400 transition focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
@@ -175,6 +228,19 @@ export default function ServicesPage() {
         </div>
 
         {/* Category Pills Filter */}
+        <BilingualQueryBanner
+          loading={bilingualLoading}
+          normalized={aiNormalized}
+          onApplyCategory={(catName) => {
+            if (categories.includes(catName)) setSelectedCategory(catName);
+          }}
+          onClear={() => {
+            setSearchQuery("");
+            setAiNormalized(null);
+          }}
+          className="mt-3"
+        />
+
         {categories.length > 1 && (
           <div className="mt-4 flex flex-wrap items-center gap-2">
             {categories.map((cat) => (

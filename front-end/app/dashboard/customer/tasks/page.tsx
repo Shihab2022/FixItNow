@@ -17,6 +17,7 @@ import {
   ChevronRight,
   ClipboardList,
   CheckCircle2,
+  Languages,
   Sparkles,
 } from "lucide-react";
 import {
@@ -24,9 +25,11 @@ import {
   getJobRequests,
   getAllCategories,
 } from "@/service/map";
+import { assistBilingualJobRequest } from "@/service/ai";
 import { showToast } from "@/components/toast/toast";
 import { toastTypes } from "@/app/constant";
 import SnapDiagnose from "@/components/ai/SnapDiagnose";
+import TranslateButton from "@/components/ai/TranslateButton";
 import {
   consumeDiagnosisJobDraft,
   DiagnosisJobDraft,
@@ -59,6 +62,8 @@ export default function CustomerTasksPage() {
   const [showingDiagnose, setShowingDiagnose] = useState(false);
 
   const [form, setForm] = useState(EMPTY_FORM);
+  const [bilingualInput, setBilingualInput] = useState("");
+  const [assistingBilingual, setAssistingBilingual] = useState(false);
 
   const [locQuery, setLocQuery] = useState("");
   const [locResults, setLocResults] = useState<any[]>([]);
@@ -119,6 +124,76 @@ export default function CustomerTasksPage() {
 
   const setField = (key: keyof typeof EMPTY_FORM, value: string) =>
     setForm((prev) => ({ ...prev, [key]: value }));
+
+  const handleBilingualAutoFill = async () => {
+    const text = bilingualInput.trim();
+    if (text.length < 3) {
+      showToast(
+        toastTypes.WARNING,
+        "Write a short note in Bangla, Banglish, or English first.",
+      );
+      return;
+    }
+
+    setAssistingBilingual(true);
+    try {
+      const res = await assistBilingualJobRequest(text);
+      if (!res?.success || !res?.data?.data) {
+        showToast(
+          toastTypes.FAILED,
+          res?.message || "Could not structure your note right now.",
+        );
+        return;
+      }
+
+      const draft = res.data.data;
+      const matchedCategoryId =
+        draft.categoryId ||
+        (draft.categoryName
+          ? categories.find(
+              (c) =>
+                c.name.toLowerCase() === draft.categoryName!.toLowerCase(),
+            )?.id
+          : "") ||
+        "";
+
+      setForm((prev) => ({
+        ...prev,
+        title: draft.title || prev.title,
+        description: draft.description || prev.description,
+        categoryId: matchedCategoryId || prev.categoryId,
+        budget: draft.suggestedBudgetBdt
+          ? String(draft.suggestedBudgetBdt)
+          : prev.budget,
+        address: draft.coordinates?.label || draft.extractedLocation || prev.address,
+        latitude: draft.coordinates
+          ? draft.coordinates.latitude.toFixed(6)
+          : prev.latitude,
+        longitude: draft.coordinates
+          ? draft.coordinates.longitude.toFixed(6)
+          : prev.longitude,
+      }));
+
+      if (draft.extractedLocation && !draft.coordinates) {
+        handleLocSearch(draft.extractedLocation);
+      }
+
+      showToast(
+        toastTypes.SUCCESS,
+        `Form filled from ${
+          draft.detectedLanguage === "bn"
+            ? "Bangla"
+            : draft.detectedLanguage === "banglish"
+              ? "Banglish"
+              : "English"
+        } note!`,
+      );
+    } catch {
+      showToast(toastTypes.FAILED, "Could not auto-fill from note.");
+    } finally {
+      setAssistingBilingual(false);
+    }
+  };
 
   /** Location search – geocoding is restricted to Bangladesh. */
   const handleLocSearch = (value: string) => {
@@ -317,6 +392,52 @@ export default function CustomerTasksPage() {
               Describe what you need – technicians in your area will see it on
               the map and can apply.
             </p>
+          </div>
+
+          {/* Bilingual Bangla / Banglish / English Quick Fill */}
+          <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-4 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="text-xs font-bold text-blue-900 flex items-center gap-1.5">
+                <Languages className="w-4 h-4 text-blue-600" />
+                Write in বাংলা, Banglish, or English (AI Auto-Fill)
+              </label>
+              <button
+                type="button"
+                onClick={() =>
+                  setBilingualInput(
+                    "AC thanda hocche na, Dhanmondi te technician lagbe",
+                  )
+                }
+                className="text-[11px] font-semibold text-blue-700 hover:underline cursor-pointer"
+              >
+                Try Banglish example
+              </button>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                value={bilingualInput}
+                onChange={(e) => setBilingualInput(e.target.value)}
+                placeholder='e.g. "AC thanda hocche na, Dhanmondi te technician lagbe" or "পাইপ দিয়ে পানি পড়ছে"'
+                className="flex-1 px-3.5 py-2 rounded-lg border border-blue-200 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <button
+                type="button"
+                onClick={handleBilingualAutoFill}
+                disabled={assistingBilingual}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-xs font-semibold transition cursor-pointer shrink-0"
+              >
+                {assistingBilingual ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" /> Translating...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-3.5 h-3.5" /> Auto-Fill Form
+                  </>
+                )}
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -536,6 +657,7 @@ export default function CustomerTasksPage() {
                 <p className="text-xs text-slate-500 line-clamp-1">
                   {task.description}
                 </p>
+                <TranslateButton text={task.description} context="task" />
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
                   <span className="inline-flex items-center gap-1">
                     <Tag className="w-3.5 h-3.5" />
